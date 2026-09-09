@@ -1,0 +1,27 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+
+### Base de datos H2 ###
+*.mv.db
+*.trace.db
+*.lock.db
+
+### Configuración sensible ###
+application-local.properties
+application-local.yml
+.env
+
+### Logs ###
+*.log
+logs/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
