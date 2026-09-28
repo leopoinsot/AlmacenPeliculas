@@ -1,5 +1,52 @@
 package org.unrn.peliculas.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.unrn.peliculas.model.dto.PeliculaDTO;
+import org.unrn.peliculas.service.IPeliculaService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/peliculas")
 public class PeliculaController {
 
+    @Autowired
+    private IPeliculaService peliculaService;
+
+    @GetMapping
+    public ResponseEntity<List<PeliculaDTO>> obtenerPeliculas(
+            @RequestParam("page") int page) {
+        if (page < 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(peliculaService.obtenerPeliculas(page));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PeliculaDTO> obtenerPelicula(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(peliculaService.obtenerPelicula(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<PeliculaDTO> crearPelicula(@RequestBody PeliculaDTO peliculaDTO) {
+        PeliculaDTO creada = peliculaService.crearPelicula(peliculaDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PeliculaDTO> actualizarPelicula(
+            @PathVariable Long id,
+            @RequestBody PeliculaDTO peliculaDTO) {
+        return ResponseEntity.ok(peliculaService.actualizarPelicula(id, peliculaDTO));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarPelicula(@PathVariable Long id) {
+        peliculaService.eliminarPelicula(id);
+        return ResponseEntity.noContent().build();
+    }
 }
