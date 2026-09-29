@@ -1,0 +1,342 @@
+.pelicula-form-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 48px;
+}
+
+.volver-catalogo {
+    background: none;
+    border: none;
+    color: #9CA3AF;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 32px;
+}
+
+.volver-catalogo:hover {
+    color: white;
+}
+
+.pelicula-form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 48px;
+}
+
+.pelicula-imagenes {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.imagen-principal,
+.imagen-listado {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background-color: #131924;
+    border: 1px solid #252C38;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6B7280;
+}
+
+.imagen-principal {
+    width: 280px;
+    height: 420px;
+}
+
+.imagen-listado {
+    width: 150px;
+    height: 225px;
+}
+
+.imagen-principal input,
+.imagen-listado input {
+    display: none;
+}
+
+.imagen-principal img,
+.imagen-listado img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.imagen-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.imagen-placeholder small {
+    font-size: 12px;
+    color: #4B5563;
+}
+
+.pelicula-formulario {
+    min-width: 0;
+}
+
+.pelicula-atributos {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.campo-atributo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo-atributo label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9CA3AF;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.campo-atributo select,
+.campo-atributo input {
+    background-color: #131924;
+    color: white;
+    border: 1px solid #252C38;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.campo-atributo select:focus,
+.campo-atributo input:focus {
+    border-color: #F59E0B;
+}
+
+.campo-atributo.condicion select {
+    border-color: #3F7D4A;
+}
+
+.campo-atributo.formato select {
+    border-color: #5B6575;
+}
+
+.campo-atributo.genero select {
+    border-color: #A4724B;
+}
+
+.campo-atributo.stock input {
+    border-color: #7F1D1D;
+    width: 90px;
+}
+
+.pelicula-cabecera {
+    margin-bottom: 32px;
+}
+
+.campo-titulo {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #252C38;
+    color: white;
+    font-size: 32px;
+    font-weight: 600;
+    padding: 0 0 12px;
+    outline: none;
+}
+
+.campo-titulo::placeholder {
+    color: #6B7280;
+}
+
+.campo-titulo:focus {
+    border-bottom-color: #F59E0B;
+}
+
+.campo-precio {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.campo-precio input {
+    width: 180px;
+    background: transparent;
+    border: none;
+    color: #F59E0B;
+    font-size: 24px;
+    font-weight: 600;
+    outline: none;
+}
+
+.campo-precio input::placeholder {
+    color: #F59E0B;
+    opacity: 0.6;
+}
+
+.campo-precio span {
+    color: #9CA3AF;
+    font-size: 14px;
+}
+
+.pelicula-ficha {
+    border-top: 1px solid #252C38;
+}
+
+.campo-ficha {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    min-height: 64px;
+    border-bottom: 1px solid #252C38;
+}
+
+.campo-ficha label {
+    color: #9CA3AF;
+    font-size: 14px;
+}
+
+.campo-ficha input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.campo-ficha input::placeholder {
+    color: #6B7280;
+}
+
+.campo-ficha input:focus {
+    color: white;
+}
+
+.pelicula-sinopsis {
+    margin-top: 32px;
+}
+
+.pelicula-sinopsis h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.pelicula-sinopsis textarea {
+    width: 100%;
+    min-height: 140px;
+    resize: vertical;
+    padding: 14px;
+    background-color: #131924;
+    border: 1px solid #252C38;
+    border-radius: 8px;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
+}
+
+.pelicula-sinopsis textarea::placeholder {
+    color: #6B7280;
+}
+
+.pelicula-sinopsis textarea:focus {
+    border-color: #F59E0B;
+}
+
+.pelicula-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.boton-agregar {
+    background-color: #F59E0B;
+    color: #0B0F17;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-agregar:hover {
+    background-color: #D97706;
+}
+
+.confirmacion-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.confirmacion-card {
+    width: 420px;
+    padding: 28px;
+    background-color: #131924;
+    border: 1px solid #252C38;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.confirmacion-card h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.confirmacion-card p {
+    color: #9CA3AF;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.confirmacion-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.boton-cancelar,
+.boton-confirmar {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-cancelar {
+    background-color: #252C38;
+    color: white;
+}
+
+.boton-confirmar {
+    background-color: #F59E0B;
+    color: #0B0F17;
+}
+
+.boton-cancelar:hover {
+    background-color: #374151;
+}
+
+.boton-confirmar:hover {
+    background-color: #D97706;
+}

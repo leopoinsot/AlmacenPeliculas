@@ -1,0 +1,145 @@
+.detalle-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 48px;
+}
+
+.btn-volver-catalogo {
+    background-color: #131924;
+    border: 1px solid #252C38;
+    border-radius: 8px;
+    color: #9CA3AF;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 16px;
+    cursor: pointer;
+    margin-bottom: 24px;
+}
+
+.btn-volver-catalogo:hover {
+    color: #FFFFFF;
+    border-color: #374151;
+}
+
+.detalle-grid {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.detalle-columna-imagen {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #131924;
+    border: 1px solid #252C38;
+}
+
+.detalle-columna-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.detalle-columna-info {
+    padding-top: 8px;
+}
+
+/* Badges superiores */
+.detalle-badges-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.movie-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.badge-condicion {
+    background-color: #06392F;
+    color: #10B981;
+    text-transform: uppercase;
+}
+
+.badge-formato {
+    background-color: #1E293B;
+    color: #94A3B8;
+}
+
+.badge-genero {
+    background-color: #332111;
+    color: #F59E0B;
+}
+
+/* Título y Precio */
+.detalle-titulo {
+    font-size: 38px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+}
+
+.detalle-precio-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.detalle-precio-valor {
+    font-size: 26px;
+    font-weight: 800;
+    color: #F59E0B;
+}
+
+.detalle-precio-etiqueta {
+    font-size: 12px;
+    color: #6B7280;
+}
+
+/* Ficha técnica */
+.detalle-ficha-tecnica {
+    border-top: 1px solid #1F2937;
+    border-bottom: 1px solid #1F2937;
+    padding: 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.ficha-fila {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    font-size: 13px;
+}
+
+.ficha-etiqueta {
+    color: #9CA3AF;
+}
+
+.ficha-dato {
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+/* Sinopsis */
+.detalle-sinopsis-bloque h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+}
+
+.detalle-sinopsis-bloque p {
+    font-size: 13px;
+    color: #9CA3AF;
+    line-height: 1.6;
+}
