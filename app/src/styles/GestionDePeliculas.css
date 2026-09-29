@@ -1,0 +1,216 @@
+.gestion-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px;
+}
+
+/* ENCABEZADO */
+
+.gestion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px;
+}
+
+.gestion-header h1 {
+    color: white;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.gestion-header p {
+    color: #9CA3AF;
+    font-size: 15px;
+}
+
+/* BOTÓN AGREGAR */
+
+.boton-agregar-pelicula {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #F59E0B;
+    color: #0B0F17;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-agregar-pelicula span {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.boton-agregar-pelicula:hover {
+    background-color: #D97706;
+}
+
+/* TABLA */
+
+.peliculas-tabla {
+    background-color: #131924;
+    border: 1px solid #252C38;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* COLUMNAS */
+
+.tabla-header,
+.pelicula-fila {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1.4fr 1fr 120px;
+    align-items: center;
+}
+
+/* ENCABEZADO TABLA */
+
+.tabla-header {
+    min-height: 52px;
+    padding: 0 24px;
+    background-color: #101620;
+    border-bottom: 1px solid #252C38;
+}
+
+.tabla-header span {
+    color: #6B7280;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tabla-header span:nth-child(4) {
+    text-align: right;
+}
+
+.tabla-header span:nth-child(5) {
+    text-align: center;
+}
+
+/* FILAS */
+
+.pelicula-fila {
+    min-height: 92px;
+    padding: 12px 24px;
+    border-bottom: 1px solid #252C38;
+}
+
+.pelicula-fila:last-child {
+    border-bottom: none;
+}
+
+/* TÍTULO */
+
+.pelicula-titulo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pelicula-titulo img {
+    width: 42px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: 5px;
+    background-color: #252C38;
+}
+
+.pelicula-titulo div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.pelicula-titulo strong {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.pelicula-titulo span {
+    color: #6B7280;
+    font-size: 13px;
+}
+
+/* FORMATO */
+
+.formato-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    background-color: #252C38;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* GÉNERO */
+
+.pelicula-genero {
+    color: #D1D5DB;
+    font-size: 14px;
+}
+
+/* PRECIO */
+
+.pelicula-precio {
+    color: #F59E0B;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ACCIONES */
+
+.pelicula-acciones-tabla {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.pelicula-acciones-tabla button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.boton-editar {
+    background-color: #252C38;
+    border-color: #374151 !important;
+}
+
+.boton-editar:hover {
+    background-color: #374151;
+}
+
+.boton-eliminar {
+    background-color: #3F1D1D;
+    border-color: #5B2626 !important;
+}
+
+.boton-eliminar:hover {
+    background-color: #5B2626;
+}
+
+/* PIE */
+
+.gestion-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    color: #6B7280;
+    font-size: 13px;
+}

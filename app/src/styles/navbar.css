@@ -1,0 +1,48 @@
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    background-color: #131924;
+    border-bottom: 1px solid #252C38;
+}
+
+.navbar-logo {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.logo-contra {
+    color: white;
+}
+
+.logo-cine {
+    color: #F59E0B;
+}
+
+.navbar-links {
+    display: flex;
+    gap: 32px;
+}
+
+.navbar-links a {
+    color: #9CA3AF;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 26px 0;
+}
+
+.navbar-links a:hover {
+    color: white;
+}
+
+.navbar-links a.active {
+    color: #F59E0B;
+    border-bottom: 2px solid #F59E0B;
+}
