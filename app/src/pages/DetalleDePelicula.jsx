@@ -1,5 +1,5 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { peliculas } from '../data/PeliculasMock';
 import MovieBadge from '../componentes/MovieBadge.jsx';
 import '../styles/DetalleDePelicula.css';
 
@@ -7,7 +7,29 @@ export default function DetalleDePelicula() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    const pelicula = peliculas.find((p) => p.id === Number(id)) || peliculas[0];
+    const [pelicula, setPelicula] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        fetch(`http://localhost:8080/peliculas/${id}`)
+            .then((respuesta) => {
+                if (!respuesta.ok) throw new Error("Película no encontrada");
+                return respuesta.json();
+            })
+            .then((datos) => {
+                setPelicula(datos);
+                setCargando(false);
+            })
+            .catch((err) => {
+                setError(err.message);
+                setCargando(false);
+            });
+    }, [id]); // Dependencia del ID por si cambia en la URL
+
+    if (cargando) return <main className="detalle-container"><p>Cargando detalle...</p></main>;
+    if (error) return <main className="detalle-container"><p>Error: {error}</p></main>;
+    if (!pelicula) return null;
 
     return (
         <main className="detalle-container">
@@ -35,7 +57,7 @@ export default function DetalleDePelicula() {
 
                     <div className="detalle-precio-row">
                         <span className="detalle-precio-valor">
-                            ARS {pelicula.precio.toLocaleString('es-AR')}
+                            ARS {pelicula.precio?.toLocaleString('es-AR')}
                         </span>
                         <span className="detalle-precio-etiqueta">ARS</span>
                     </div>
@@ -45,14 +67,16 @@ export default function DetalleDePelicula() {
                         <div className="ficha-fila">
                             <span className="ficha-etiqueta">Director</span>
                             <span className="ficha-dato">
-                                {pelicula.directores.join(', ')}
+                                {/* Extraemos el nombre de cada DirectorDTO */}
+                                {pelicula.directores?.map(d => d.nombre).join(', ')}
                             </span>
                         </div>
 
                         <div className="ficha-fila">
                             <span className="ficha-etiqueta">Elenco</span>
                             <span className="ficha-dato">
-                                {pelicula.actores.join(', ')}
+                                {/* Extraemos el nombre de cada ActorDTO */}
+                                {pelicula.actores?.map(a => a.nombre).join(', ')}
                             </span>
                         </div>
 

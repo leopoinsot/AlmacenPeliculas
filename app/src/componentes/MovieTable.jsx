@@ -3,7 +3,6 @@ import MovieBadge from './MovieBadge.jsx';
 export default function MovieTable({ peliculas, onEditar, onEliminar }) {
     return (
         <section className="peliculas-tabla">
-
             <div className="tabla-header">
                 <span>Título</span>
                 <span>Formato</span>
@@ -13,43 +12,52 @@ export default function MovieTable({ peliculas, onEditar, onEliminar }) {
             </div>
 
             {peliculas.map((pelicula) => (
-                <div className="pelicula-fila" key={pelicula.id}>
-
-                    {/* TÍTULO */}
+                <div
+                    className="pelicula-fila"
+                    key={pelicula.idPelicula}
+                >
+                    {/* Título y director */}
                     <div className="pelicula-titulo">
                         <img
                             src={pelicula.imagenChica}
                             alt={`Portada de ${pelicula.titulo}`}
                         />
+
                         <div>
                             <strong>{pelicula.titulo}</strong>
+
                             <span>
-                                Dir: {pelicula.directores.join(', ')}
+                                Dir: {pelicula.directores
+                                ?.map((director) => director.director)
+                                .join(', ')}
                             </span>
                         </div>
                     </div>
 
-                    {/* FORMATO */}
+                    {/* Formato */}
                     <div>
-                        <MovieBadge texto={pelicula.formato} clase="formato-badge" />
+                        <MovieBadge
+                            texto={pelicula.formato}
+                            clase="formato-badge"
+                        />
                     </div>
 
-                    {/* GÉNERO */}
+                    {/* Género */}
                     <div className="pelicula-genero">
                         {pelicula.genero}
                     </div>
 
-                    {/* PRECIO */}
+                    {/* Precio */}
                     <div className="pelicula-precio">
-                        ARS {pelicula.precio.toLocaleString('es-AR')}
+                        ARS {pelicula.precio?.toLocaleString('es-AR')}
                     </div>
 
-                    {/* ACCIONES */}
+                    {/* Acciones */}
                     <div className="pelicula-acciones-tabla">
                         <button
                             className="boton-editar"
                             title="Modificar película"
-                            onClick={() => onEditar(pelicula.id)}
+                            onClick={() => onEditar(pelicula.idPelicula)}
                         >
                             ✎
                         </button>
@@ -57,15 +65,13 @@ export default function MovieTable({ peliculas, onEditar, onEliminar }) {
                         <button
                             className="boton-eliminar"
                             title="Eliminar película"
-                            onClick={() => onEliminar(pelicula.id)}
+                            onClick={() => onEliminar(pelicula.idPelicula)}
                         >
                             🗑
                         </button>
                     </div>
-
                 </div>
             ))}
-
         </section>
     );
 }

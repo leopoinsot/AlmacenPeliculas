@@ -14,34 +14,42 @@ export default function MovieCard({ pelicula }) {
             </div>
 
             <div className="movie-card-content">
-                {/* Fila principal: Título a la izquierda y Precio en amarillo a la derecha */}
+                {/* Título y precio */}
                 <div className="movie-card-main-row">
-                    <h2 className="movie-card-title">{pelicula.titulo}</h2>
+                    <h2 className="movie-card-title">
+                        {pelicula.titulo}
+                    </h2>
+
                     <span className="movie-card-price">
-                        ARS {pelicula.precio.toLocaleString('es-AR')}
+                        ARS {pelicula.precio?.toLocaleString('es-AR')}
                     </span>
                 </div>
 
-                {/* Fecha debajo del título en gris oscuro */}
+                {/* Fecha de estreno */}
                 <p className="movie-card-date">
                     Estreno: {pelicula.fechaSalida}
                 </p>
 
-                {/* Créditos: dos líneas en gris claro (Elenco truncado con ...) */}
+                {/* Directores y elenco */}
                 <div className="movie-card-credits">
                     <p className="credit-line">
-                        Director: {pelicula.directores.join(', ')}
+                        Director: {pelicula.directores
+                        ?.map((director) => director.director)
+                        .join(', ')}
                     </p>
+
                     <p className="credit-line">
-                        Elenco: {pelicula.actores.join(', ')}
+                        Elenco: {pelicula.actores
+                        ?.map((actor) => actor.actor)
+                        .join(', ')}
                     </p>
                 </div>
 
-                {/* Acción: Línea divisoria sutil y botón centrado */}
+                {/* Botón para ver el detalle */}
                 <div className="movie-card-action">
                     <button
                         className="btn-ver-detalle"
-                        onClick={() => navigate(`/pelicula/${pelicula.id}`)}
+                        onClick={() => navigate(`/pelicula/${pelicula.idPelicula}`)}
                     >
                         Ver Detalle &gt;
                     </button>
