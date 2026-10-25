@@ -8,16 +8,37 @@ import org.unrn.peliculas.model.entity.Actor;
 import org.unrn.peliculas.model.entity.Director;
 import org.unrn.peliculas.model.entity.Pelicula;
 
+import java.util.List;
+
 @Component
 public class Mapper {
+
     public static PeliculaDTO peliculaToDTO(Pelicula p) {
         if (p == null) return null;
+
+        List<ActorDTO> actoresDTO = (p.getActores() != null)
+                ? p.getActores().stream().map(Mapper::actorToDTO).toList()
+                : List.of();
+
+        List<DirectorDTO> directoresDTO = (p.getDirectores() != null)
+                ? p.getDirectores().stream().map(Mapper::directorToDTO).toList()
+                : List.of();
+
         return new PeliculaDTO(
-                p.getId(), p.getTitulo(), p.getFechaSalida(),
-                p.getActores().stream().map(Mapper::actorToDTO).toList(),
-                p.getDirectores().stream().map(Mapper::directorToDTO).toList(),
-                p.getFormato(), p.getGenero(), p.getSinopsis(), p.getCondicion(),
-                p.getImagenChica(), p.getImagenGrande(), p.getPrecio(), p.getStock());
+                p.getId(),
+                p.getTitulo(),
+                p.getFechaSalida(),
+                actoresDTO,
+                directoresDTO,
+                p.getFormato(),
+                p.getGenero(),
+                p.getSinopsis(),
+                p.getCondicion(),
+                p.getImagenChica(),
+                p.getImagenGrande(),
+                p.getPrecio(),
+                p.getStock()
+        );
     }
 
     public static ActorDTO actorToDTO(Actor a) {

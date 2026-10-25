@@ -1,45 +1,28 @@
 import { useState, useEffect } from 'react';
+import { obtenerPeliculas } from '../services/PeliculaServices.js';
 import MovieCard from '../componentes/MovieCard.jsx';
 import '../styles/CatalogoDePeliculas.css';
-import { obtenerPeliculas } from '../services/PeliculaServices.js';
-
 
 export default function CatalogoDePeliculas() {
-    // 1. Patrón de 3 estados
     const [peliculas, setPeliculas] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
 
-    // 2. Efecto para hacer el fetch al montar el componente
     useEffect(() => {
-        async function cargarPeliculas() {
-            try {
-                setCargando(true);
-                setError(null);
-
-                const datos = await obtenerPeliculas(0);
-
-                const ordenadas = [...datos].sort(
-                    (a, b) =>
-                        new Date(b.fechaSalida) - new Date(a.fechaSalida)
-                );
-
-                setPeliculas(ordenadas);
-            } catch (err) {
-                setError(err.message);
-            } finally {
+        obtenerPeliculas(0)
+            .then((datos) => {
+                setPeliculas(datos);
                 setCargando(false);
-            }
-        }
-
-        cargarPeliculas();
+            })
+            .catch((err) => {
+                setError(err.message);
+                setCargando(false);
+            });
     }, []);
 
-    // 3. Manejo visual de los estados (Loading y Error)
-    if (cargando) return <main className="catalogo-container"><p>Cargando películas desde el servidor...</p></main>;
-    if (error) return <main className="catalogo-container"><p className="error">Error al cargar: {error}</p></main>;
+    if (cargando) return <main className="catalogo-container"><p>Cargando catálogo...</p></main>;
+    if (error) return <main className="catalogo-container"><p className="error">Error: {error}</p></main>;
 
-    // 4. Renderizado final con los datos reales
     return (
         <main className="catalogo-container">
             <header className="catalogo-encabezado">
@@ -48,9 +31,15 @@ export default function CatalogoDePeliculas() {
             </header>
 
             <section className="catalogo-grilla">
-                {peliculas.map((pelicula) => (
-                    <MovieCard key={pelicula.id} pelicula={pelicula} />
-                ))}
+                {peliculas.map((p, index) => {
+                    const idUnico = p.id ?? p.idPelicula ?? index;
+                    return (
+                        <MovieCard
+                            key={idUnico}
+                            pelicula={p}
+                        />
+                    );
+                })}
             </section>
         </main>
     );

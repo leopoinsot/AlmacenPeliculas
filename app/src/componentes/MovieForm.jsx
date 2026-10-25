@@ -1,6 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { crearPelicula, actualizarPelicula } from '../services/PeliculaServices.js';
+import {
+    crearPelicula,
+    actualizarPelicula,
+    obtenerActores,
+    obtenerDirectores,
+    crearActor,
+    crearDirector,
+    eliminarActor,
+    eliminarDirector
+} from '../services/PeliculaServices.js';
 import '../styles/AltaDePelicula.css';
 
 export default function MovieForm({
@@ -24,9 +33,7 @@ export default function MovieForm({
     const [fechaSalida, setFechaSalida] = useState(peliculaInicial?.fechaSalida || '');
     const [sinopsis, setSinopsis] = useState(peliculaInicial?.sinopsis || '');
 
-    // --- LÓGICA PARA DIRECTORES Y ACTORES ---
-
-    // 1. Listas de los que ya están seleccionados en la película
+    // --- LÓGICA DIRECTORES Y ACTORES ---
     const [directoresSeleccionados, setDirectoresSeleccionados] = useState(
         peliculaInicial?.directores ? peliculaInicial.directores.map(d => d.director) : []
     );
@@ -34,68 +41,168 @@ export default function MovieForm({
         peliculaInicial?.actores ? peliculaInicial.actores.map(a => a.actor) : []
     );
 
-    // 2. Lo que el usuario está escribiendo en el input
     const [inputDirector, setInputDirector] = useState('');
     const [inputActor, setInputActor] = useState('');
 
-    // 3. Listas disponibles en la base de datos (para sugerir en el desplegable)
     const [directoresDisponibles, setDirectoresDisponibles] = useState([]);
     const [actoresDisponibles, setActoresDisponibles] = useState([]);
 
-    // Cargar listas para autocompletado
     useEffect(() => {
-        // TODO: Reemplazar con llamadas reales a tus endpoints de actores y directores si los tenés
-        setDirectoresDisponibles([{ director: 'Christopher Nolan' }, { director: 'Quentin Tarantino' }]);
-        setActoresDisponibles([{ actor: 'Matthew McConaughey' }, { actor: 'Leonardo DiCaprio' }]);
+        cargarSugerencias();
     }, []);
 
-    // Funciones para agregar a la lista de seleccionados
-    const agregarDirector = (e) => {
-        e.preventDefault();
-        const valor = inputDirector.trim();
-        if (valor && !directoresSeleccionados.includes(valor)) {
-            setDirectoresSeleccionados([...directoresSeleccionados, valor]);
+    const cargarSugerencias = async () => {
+        try {
+            const [directores, actores] = await Promise.all([
+                obtenerDirectores(),
+                obtenerActores()
+            ]);
+            setDirectoresDisponibles(directores || []);
+            setActoresDisponibles(actores || []);
+        } catch (error) {
+            console.error("Error al cargar actores o directores:", error);
         }
+    };
+
+    // Función auxiliar para convertir archivos de imagen a Base64 persistentemente
+    const convertirABase64 = (archivo) => {
+        return new Promise((resolve, reject) => {
+            const lector = new FileReader();
+            lector.readAsDataURL(archivo);
+            lector.onload = () => resolve(lector.result);
+            lector.onerror = (error) => reject(error);
+        });
+    };
+
+    const agregarDirector = async (e) => {
+        e?.preventDefault();
+        const valor = inputDirector.trim();
+        if (!valor) return;
+
+        let existe = directoresDisponibles.find(
+            d => d.director.toLowerCase() === valor.toLowerCase()
+        );
+
+        if (!existe) {
+            try {
+                const nuevoDirector = await crearDirector({ director: valor });
+                setDirectoresDisponibles(prev => [...prev, nuevoDirector]);
+                existe = nuevoDirector;
+            } catch (error) {
+                alert("Error al guardar director en la base de datos: " + error.message);
+                return;
+            }
+        }
+
+        if (existe && !directoresSeleccionados.includes(existe.director)) {
+            setDirectoresSeleccionados(prev => [...prev, existe.director]);
+        }
+
         setInputDirector('');
     };
 
-    const agregarActor = (e) => {
-        e.preventDefault();
+    const agregarActor = async (e) => {
+        e?.preventDefault();
         const valor = inputActor.trim();
-        if (valor && !actoresSeleccionados.includes(valor)) {
-            setActoresSeleccionados([...actoresSeleccionados, valor]);
+        if (!valor) return;
+
+        let existe = actoresDisponibles.find(
+            a => a.actor.toLowerCase() === valor.toLowerCase()
+        );
+
+        if (!existe) {
+            try {
+                const nuevoActor = await crearActor({ actor: valor });
+                setActoresDisponibles(prev => [...prev, nuevoActor]);
+                existe = nuevoActor;
+            } catch (error) {
+                alert("Error al guardar actor en la base de datos: " + error.message);
+                return;
+            }
         }
+
+        if (existe && !actoresSeleccionados.includes(existe.actor)) {
+            setActoresSeleccionados(prev => [...prev, existe.actor]);
+        }
+
         setInputActor('');
     };
 
-    // Funciones para quitar de la lista de seleccionados
-    const quitarDirector = (nombre) => {
-        setDirectoresSeleccionados(directoresSeleccionados.filter(d => d !== nombre));
+    const seleccionarDisponibleDirector = (nombre) => {
+        if (!directoresSeleccionados.includes(nombre)) {
+            setDirectoresSeleccionados(prev => [...prev, nombre]);
+        }
     };
 
-    const quitarActor = (nombre) => {
-        setActoresSeleccionados(actoresSeleccionados.filter(a => a !== nombre));
+    const seleccionarDisponibleActor = (nombre) => {
+        if (!actoresSeleccionados.includes(nombre)) {
+            setActoresSeleccionados(prev => [...prev, nombre]);
+        }
     };
 
-    // --- ENVÍO DE DATOS ---
+    const quitarDirectorDePelicula = (nombre) => {
+        setDirectoresSeleccionados(prev => prev.filter(d => d !== nombre));
+    };
 
+    const quitarActorDePelicula = (nombre) => {
+        setActoresSeleccionados(prev => prev.filter(a => a !== nombre));
+    };
+
+    const eliminarDirectorDelSistema = async (id, nombre) => {
+        if (window.confirm(`¿Eliminar a "${nombre}" permanentemente de la base de datos?`)) {
+            try {
+                await eliminarDirector(id);
+                setDirectoresDisponibles(prev => prev.filter(d => d.idDirector !== id));
+                setDirectoresSeleccionados(prev => prev.filter(d => d !== nombre));
+            } catch (error) {
+                alert("Error al eliminar el director: " + error.message);
+            }
+        }
+    };
+
+    const eliminarActorDelSistema = async (id, nombre) => {
+        if (window.confirm(`¿Eliminar a "${nombre}" permanentemente de la base de datos?`)) {
+            try {
+                await eliminarActor(id);
+                setActoresDisponibles(prev => prev.filter(a => a.idActor !== id));
+                setActoresSeleccionados(prev => prev.filter(a => a !== nombre));
+            } catch (error) {
+                alert("Error al eliminar el actor: " + error.message);
+            }
+        }
+    };
+
+    // --- ENVÍO DEL FORMULARIO COMPLETO ---
     const enviarPelicula = async () => {
+        if (!titulo.trim()) {
+            alert("El título es obligatorio");
+            return;
+        }
+
         const datosPelicula = {
-            titulo,
-            precio: parseFloat(precio),
-            fechaSalida,
-            sinopsis,
-            formato,
-            genero,
-            condicion,
-            stock: parseInt(stock),
-            directores: directoresSeleccionados.map(d => ({ director: d })),
-            actores: actoresSeleccionados.map(a => ({ actor: a }))
+            titulo: titulo.trim(),
+            precio: precio && !isNaN(precio) ? parseFloat(precio) : 0,
+            fechaSalida: fechaSalida ? fechaSalida : null,
+            sinopsis: sinopsis.trim(),
+            formato: formato ? formato : null,
+            genero: genero ? genero : null,
+            condicion: condicion ? condicion : null,
+            stock: stock && !isNaN(stock) ? parseInt(stock) : 0,
+            imagenGrande: imagenPrincipal,
+            imagenChica: imagenListado,
+            directores: directoresSeleccionados
+                .filter(d => d && d.trim() !== '')
+                .map(d => ({ director: d.trim() })),
+            actores: actoresSeleccionados
+                .filter(a => a && a.trim() !== '')
+                .map(a => ({ actor: a.trim() }))
         };
 
+        const idPeliculaActual = peliculaInicial?.idPelicula || peliculaInicial?.id;
+
         try {
-            if (peliculaInicial?.idPelicula) {
-                await actualizarPelicula(peliculaInicial.idPelicula, datosPelicula);
+            if (idPeliculaActual) {
+                await actualizarPelicula(idPeliculaActual, datosPelicula);
             } else {
                 await crearPelicula(datosPelicula);
             }
@@ -104,13 +211,14 @@ export default function MovieForm({
             alert(mensajeExito);
             navigate('/admin');
         } catch (error) {
-            alert("Error al procesar la petición: " + error.message);
+            alert("Error al guardar la película: " + error.message);
             setMostrarConfirmacion(false);
         }
     };
 
     return (
         <div className="pelicula-form-layout">
+            {/* IMÁGENES */}
             <section className="pelicula-imagenes">
                 <label className="imagen-principal">
                     {imagenPrincipal ? (
@@ -124,9 +232,16 @@ export default function MovieForm({
                     <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                             const archivo = e.target.files[0];
-                            if (archivo) setImagenPrincipal(URL.createObjectURL(archivo));
+                            if (archivo) {
+                                try {
+                                    const base64 = await convertirABase64(archivo);
+                                    setImagenPrincipal(base64);
+                                } catch (err) {
+                                    console.error("Error al leer archivo:", err);
+                                }
+                            }
                         }}
                     />
                 </label>
@@ -143,14 +258,22 @@ export default function MovieForm({
                     <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                             const archivo = e.target.files[0];
-                            if (archivo) setImagenListado(URL.createObjectURL(archivo));
+                            if (archivo) {
+                                try {
+                                    const base64 = await convertirABase64(archivo);
+                                    setImagenListado(base64);
+                                } catch (err) {
+                                    console.error("Error al leer archivo:", err);
+                                }
+                            }
                         }}
                     />
                 </label>
             </section>
 
+            {/* FORMULARIO */}
             <section className="pelicula-formulario">
                 <div className="pelicula-atributos">
                     <div className="campo-atributo condicion">
@@ -166,7 +289,7 @@ export default function MovieForm({
                         <label htmlFor="formato">Formato</label>
                         <select id="formato" value={formato} onChange={(e) => setFormato(e.target.value)}>
                             <option value="" disabled hidden>Seleccionar</option>
-                            <option value="BLU_RAY">Blu-Ray</option>
+                            <option value="BlueRay">Blu-Ray</option>
                             <option value="DVD">DVD</option>
                             <option value="VHS">VHS</option>
                         </select>
@@ -176,10 +299,14 @@ export default function MovieForm({
                         <label htmlFor="genero">Género</label>
                         <select id="genero" value={genero} onChange={(e) => setGenero(e.target.value)}>
                             <option value="" disabled hidden>Seleccionar</option>
-                            <option value="ACCION">Acción</option>
-                            <option value="CIENCIA_FICCION">Ciencia ficción</option>
-                            <option value="COMEDIA">Comedia</option>
-                            <option value="DRAMA">Drama</option>
+                            <option value="Accion">Acción</option>
+                            <option value="Aventuras">Aventuras</option>
+                            <option value="Ciencia_Ficcion">Ciencia ficción</option>
+                            <option value="Comedia">Comedia</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Terror">Terror</option>
+                            <option value="Western">Western</option>
                         </select>
                     </div>
 
@@ -202,29 +329,65 @@ export default function MovieForm({
                         <div className="campo-ficha">
                             <label>Directores</label>
 
-                            <div className="etiquetas-container">
-                                {directoresSeleccionados.map((d, index) => (
-                                    <span key={index} className="etiqueta-chip">
-                                        {d} <button type="button" onClick={() => quitarDirector(d)}>×</button>
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="input-agregar-grupo">
-                                <input
-                                    type="text"
-                                    list="lista-directores"
-                                    placeholder="Seleccionar o escribir nuevo..."
-                                    value={inputDirector}
-                                    onChange={(e) => setInputDirector(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && agregarDirector(e)}
-                                />
-                                <datalist id="lista-directores">
-                                    {directoresDisponibles.map((disp, i) => (
-                                        <option key={i} value={disp.director} />
+                            <div className="directores-bloque">
+                                <div className="etiquetas-container">
+                                    {directoresSeleccionados.map((d, index) => (
+                                        <span key={index} className="etiqueta-chip">
+                                            {d}
+                                            <button
+                                                type="button"
+                                                title="Quitar de esta película"
+                                                onClick={() => quitarDirectorDePelicula(d)}
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
                                     ))}
-                                </datalist>
-                                <button type="button" className="btn-agregar-chico" onClick={agregarDirector}>+</button>
+                                </div>
+
+                                <div className="input-agregar-grupo">
+                                    <input
+                                        type="text"
+                                        list="lista-directores"
+                                        placeholder="Seleccionar o escribir nuevo..."
+                                        value={inputDirector}
+                                        onChange={(e) => setInputDirector(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && agregarDirector(e)}
+                                    />
+                                    <datalist id="lista-directores">
+                                        {directoresDisponibles.map((disp) => (
+                                            <option key={disp.idDirector} value={disp.director} />
+                                        ))}
+                                    </datalist>
+                                    <button type="button" className="btn-agregar-chico" onClick={agregarDirector}>+</button>
+                                </div>
+
+                                {directoresDisponibles.length > 0 && (
+                                    <div className="sugerencias-disponibles">
+                                        <small className="titulo-disponibles">Registrados en BD:</small>
+                                        <div className="lista-disponibles">
+                                            {directoresDisponibles.map((d) => (
+                                                <span key={d.idDirector} className="chip-disponible">
+                                                    <button
+                                                        type="button"
+                                                        className="btn-chip-add"
+                                                        onClick={() => seleccionarDisponibleDirector(d.director)}
+                                                    >
+                                                        + {d.director}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-chip-delete"
+                                                        title="Eliminar de la BD permanentemente"
+                                                        onClick={() => eliminarDirectorDelSistema(d.idDirector, d.director)}
+                                                    >
+                                                        🗑
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -232,29 +395,65 @@ export default function MovieForm({
                         <div className="campo-ficha">
                             <label>Elenco</label>
 
-                            <div className="etiquetas-container">
-                                {actoresSeleccionados.map((a, index) => (
-                                    <span key={index} className="etiqueta-chip">
-                                        {a} <button type="button" onClick={() => quitarActor(a)}>×</button>
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="input-agregar-grupo">
-                                <input
-                                    type="text"
-                                    list="lista-actores"
-                                    placeholder="Seleccionar o escribir nuevo..."
-                                    value={inputActor}
-                                    onChange={(e) => setInputActor(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && agregarActor(e)}
-                                />
-                                <datalist id="lista-actores">
-                                    {actoresDisponibles.map((disp, i) => (
-                                        <option key={i} value={disp.actor} />
+                            <div className="elenco-bloque">
+                                <div className="etiquetas-container">
+                                    {actoresSeleccionados.map((a, index) => (
+                                        <span key={index} className="etiqueta-chip">
+                                            {a}
+                                            <button
+                                                type="button"
+                                                title="Quitar de esta película"
+                                                onClick={() => quitarActorDePelicula(a)}
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
                                     ))}
-                                </datalist>
-                                <button type="button" className="btn-agregar-chico" onClick={agregarActor}>+</button>
+                                </div>
+
+                                <div className="input-agregar-grupo">
+                                    <input
+                                        type="text"
+                                        list="lista-actores"
+                                        placeholder="Seleccionar o escribir nuevo..."
+                                        value={inputActor}
+                                        onChange={(e) => setInputActor(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && agregarActor(e)}
+                                    />
+                                    <datalist id="lista-actores">
+                                        {actoresDisponibles.map((disp) => (
+                                            <option key={disp.idActor} value={disp.actor} />
+                                        ))}
+                                    </datalist>
+                                    <button type="button" className="btn-agregar-chico" onClick={agregarActor}>+</button>
+                                </div>
+
+                                {actoresDisponibles.length > 0 && (
+                                    <div className="sugerencias-disponibles">
+                                        <small className="titulo-disponibles">Registrados en BD:</small>
+                                        <div className="lista-disponibles">
+                                            {actoresDisponibles.map((a) => (
+                                                <span key={a.idActor} className="chip-disponible">
+                                                    <button
+                                                        type="button"
+                                                        className="btn-chip-add"
+                                                        onClick={() => seleccionarDisponibleActor(a.actor)}
+                                                    >
+                                                        + {a.actor}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-chip-delete"
+                                                        title="Eliminar de la BD permanentemente"
+                                                        onClick={() => eliminarActorDelSistema(a.idActor, a.actor)}
+                                                    >
+                                                        🗑
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 

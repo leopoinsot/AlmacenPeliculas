@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import CatalogoDePeliculas from './pages/CatalogoDePeliculas.jsx';
 import AltaPelicula from './pages/AltaDePelicula.jsx';
 import GestionDePeliculas from './pages/GestionDePeliculas.jsx';
@@ -18,7 +18,12 @@ function App() {
                     <Route path="/admin" element={<GestionDePeliculas />} />
                     <Route path="/admin/nueva" element={<AltaPelicula />} />
                     <Route path="/admin/editar/:id" element={<ModificarPelicula />} />
-                    <Route path="/pelicula/:id" element={<DetalleDePelicula />} />
+
+                    {/* Ruta ajustada a plural para coincidir con MovieCard */}
+                    <Route path="/peliculas/:id" element={<DetalleDePelicula />} />
+
+                    {/* Redirección por si ingresan a /pelicula/:id en singular */}
+                    <Route path="/pelicula/:id" element={<Navigate to="/peliculas/:id" replace />} />
                 </Routes>
             </div>
         </BrowserRouter>

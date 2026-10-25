@@ -38,7 +38,9 @@ public class Pelicula {
     private Genero genero;
     private String sinopsis;
     private String condicion;
+    @Column(length = 1000000)
     private String imagenChica;
+    @Column(length = 1000000)
     private String imagenGrande;
     private Double precio;
     private int stock;

@@ -1,3 +1,8 @@
+.pelicula-form-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 48px;
+}
 
 .volver-catalogo {
     background: none;
@@ -416,4 +421,62 @@
 .btn-agregar-chico:hover {
     background-color: #F59E0B;
     color: #0B0F17;
+}
+
+/* --- SUGERENCIAS DISPONIBLES EN BD Y BORRADO PERMANENTE --- */
+
+.sugerencias-disponibles {
+    margin-top: 8px;
+    grid-column: 2;
+}
+
+.titulo-disponibles {
+    color: #6B7280;
+    font-size: 0.75rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.lista-disponibles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip-disponible {
+    display: inline-flex;
+    align-items: center;
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
+.btn-chip-add {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.btn-chip-add:hover {
+    color: #F59E0B;
+}
+
+.btn-chip-delete {
+    background: transparent;
+    border: none;
+    border-left: 1px solid #334155;
+    color: #EF4444;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+.btn-chip-delete:hover {
+    background-color: #7F1D1D;
+    color: white;
 }

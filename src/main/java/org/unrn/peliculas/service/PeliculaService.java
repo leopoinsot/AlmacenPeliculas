@@ -46,6 +46,7 @@ public class PeliculaService implements IPeliculaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PeliculaDTO obtenerPelicula(Long id) {
         return peliculaRepository.findById(id)
                 .map(Mapper::peliculaToDTO)
@@ -54,6 +55,7 @@ public class PeliculaService implements IPeliculaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaDTO> obtenerPeliculas(int page) {
         Pageable pageable = PageRequest.of(page, SIZE, Sort.by("fechaSalida").descending());
         return peliculaRepository.findAll(pageable)
@@ -70,8 +72,14 @@ public class PeliculaService implements IPeliculaService {
 
         p.setTitulo(dto.titulo());
         p.setFechaSalida(dto.fechaSalida());
-        p.setActores(resolverActores(dto.actores()));
-        p.setDirectores(resolverDirectores(dto.directores()));
+
+        // Limpiar y agregar a la colección existente (requerido por Hibernate)
+        p.getActores().clear();
+        p.getActores().addAll(resolverActores(dto.actores()));
+
+        p.getDirectores().clear();
+        p.getDirectores().addAll(resolverDirectores(dto.directores()));
+
         p.setFormato(dto.formato());
         p.setGenero(dto.genero());
         p.setSinopsis(dto.sinopsis());
@@ -85,6 +93,7 @@ public class PeliculaService implements IPeliculaService {
     }
 
     @Override
+    @Transactional
     public void eliminarPelicula(Long id) {
         if (!peliculaRepository.existsById(id)) {
             throw new PeliculaNotFoundException("No existe película con id " + id);
@@ -92,12 +101,75 @@ public class PeliculaService implements IPeliculaService {
         peliculaRepository.deleteById(id);
     }
 
+    // --- GESTIÓN DE ACTORES ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ActorDTO> obtenerActores() {
+        return actorRepository.findAll()
+                .stream()
+                .map(Mapper::actorToDTO)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public ActorDTO crearActor(ActorDTO dto) {
+        Actor actor = new Actor(dto.actor());
+        return Mapper.actorToDTO(actorRepository.save(actor));
+    }
+
+    @Override
+    @Transactional
+    public void eliminarActor(Long id) {
+        if (!actorRepository.existsById(id)) {
+            throw new NoSuchElementException("No existe actor con id " + id);
+        }
+        actorRepository.deleteById(id);
+    }
+
+    // --- GESTIÓN DE DIRECTORES ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DirectorDTO> obtenerDirectores() {
+        return directorRepository.findAll()
+                .stream()
+                .map(Mapper::directorToDTO)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public DirectorDTO crearDirector(DirectorDTO dto) {
+        Director director = new Director(dto.director());
+        return Mapper.directorToDTO(directorRepository.save(director));
+    }
+
+    @Override
+    @Transactional
+    public void eliminarDirector(Long id) {
+        if (!directorRepository.existsById(id)) {
+            throw new NoSuchElementException("No existe director con id " + id);
+        }
+        directorRepository.deleteById(id);
+    }
+
+    // --- MÉTODOS PRIVADOS ---
     private List<Actor> resolverActores(List<ActorDTO> dtos) {
-        return dtos.stream().map(this::resolverActor).toList();
+        if (dtos == null) return List.of();
+        return dtos.stream()
+                .filter(dto -> dto != null && dto.actor() != null && !dto.actor().isBlank())
+                .map(this::resolverActor)
+                .toList();
     }
 
     private List<Director> resolverDirectores(List<DirectorDTO> dtos) {
-        return dtos.stream().map(this::resolverDirector).toList();
+        if (dtos == null) return List.of();
+        return dtos.stream()
+                .filter(dto -> dto != null && dto.director() != null && !dto.director().isBlank())
+                .map(this::resolverDirector)
+                .toList();
     }
 
     private Actor resolverActor(ActorDTO dto) {

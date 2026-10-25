@@ -3,53 +3,63 @@ import { useNavigate } from 'react-router-dom';
 export default function MovieCard({ pelicula }) {
     const navigate = useNavigate();
 
+    // Garantizar obtención del ID si el backend lo envía como 'id' o 'idPelicula'
+    const idValido = pelicula.id ?? pelicula.idPelicula;
+    const imagenPoster = pelicula.imagenChica || pelicula.imagenGrande;
+
+    const manejarNavegacion = () => {
+        if (!idValido) {
+            console.error("No se encontró un ID válido para la película:", pelicula);
+            return;
+        }
+        navigate(`/peliculas/${idValido}`);
+    };
+
     return (
         <article className="movie-card">
-            {/* Imagen: Póster vertical ocupando todo el ancho superior */}
             <div className="movie-card-img">
-                <img
-                    src={pelicula.imagenChica}
-                    alt={`Póster de ${pelicula.titulo}`}
-                />
+                {imagenPoster ? (
+                    <img
+                        src={imagenPoster}
+                        alt={`Póster de ${pelicula.titulo}`}
+                    />
+                ) : (
+                    <div className="imagen-placeholder">
+                        <span>Sin Póster</span>
+                    </div>
+                )}
             </div>
 
             <div className="movie-card-content">
-                {/* Título y precio */}
                 <div className="movie-card-main-row">
-                    <h2 className="movie-card-title">
-                        {pelicula.titulo}
-                    </h2>
-
+                    <h2 className="movie-card-title">{pelicula.titulo}</h2>
                     <span className="movie-card-price">
                         ARS {pelicula.precio?.toLocaleString('es-AR')}
                     </span>
                 </div>
 
-                {/* Fecha de estreno */}
-                <p className="movie-card-date">
-                    Estreno: {pelicula.fechaSalida}
-                </p>
-
-                {/* Directores y elenco */}
-                <div className="movie-card-credits">
-                    <p className="credit-line">
-                        Director: {pelicula.directores
-                        ?.map((director) => director.director)
-                        .join(', ')}
-                    </p>
-
-                    <p className="credit-line">
-                        Elenco: {pelicula.actores
-                        ?.map((actor) => actor.actor)
-                        .join(', ')}
-                    </p>
+                <div className="movie-card-date">
+                    Estreno: {pelicula.fechaSalida || 'N/A'}
                 </div>
 
-                {/* Botón para ver el detalle */}
+                <div className="movie-card-credits">
+                    {pelicula.directores?.length > 0 && (
+                        <span className="credit-line">
+                            Director: {pelicula.directores.map(d => d.director).join(', ')}
+                        </span>
+                    )}
+                    {pelicula.actores?.length > 0 && (
+                        <span className="credit-line">
+                            Elenco: {pelicula.actores.map(a => a.actor).join(', ')}
+                        </span>
+                    )}
+                </div>
+
                 <div className="movie-card-action">
                     <button
+                        type="button"
                         className="btn-ver-detalle"
-                        onClick={() => navigate(`/pelicula/${pelicula.idPelicula}`)}
+                        onClick={manejarNavegacion}
                     >
                         Ver Detalle &gt;
                     </button>

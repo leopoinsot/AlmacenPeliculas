@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { obtenerPeliculaPorId } from '../services/PeliculaServices.js';
 import MovieBadge from '../componentes/MovieBadge.jsx';
 import '../styles/DetalleDePelicula.css';
 
@@ -12,11 +13,7 @@ export default function DetalleDePelicula() {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch(`http://localhost:8080/peliculas/${id}`)
-            .then((respuesta) => {
-                if (!respuesta.ok) throw new Error("Película no encontrada");
-                return respuesta.json();
-            })
+        obtenerPeliculaPorId(id)
             .then((datos) => {
                 setPelicula(datos);
                 setCargando(false);
@@ -25,7 +22,7 @@ export default function DetalleDePelicula() {
                 setError(err.message);
                 setCargando(false);
             });
-    }, [id]); // Dependencia del ID por si cambia en la URL
+    }, [id]);
 
     if (cargando) return <main className="detalle-container"><p>Cargando detalle...</p></main>;
     if (error) return <main className="detalle-container"><p>Error: {error}</p></main>;
@@ -33,9 +30,16 @@ export default function DetalleDePelicula() {
 
     return (
         <main className="detalle-container">
+            {/* Botón para volver */}
+            <button
+                className="btn-volver-catalogo"
+                onClick={() => navigate(-1)}
+            >
+                &lt; Volver
+            </button>
+
             {/* Estructura principal de 2 columnas */}
             <div className="detalle-grid">
-                {/* Columna izquierda: Póster grande vertical con bordes redondeados */}
                 <div className="detalle-columna-imagen">
                     <img
                         src={pelicula.imagenGrande}
@@ -45,11 +49,11 @@ export default function DetalleDePelicula() {
 
                 {/* Columna derecha: Información detallada */}
                 <div className="detalle-columna-info">
-                    {/* Etiquetas superiores (Badges) */}
+                    {/* Etiquetas superiores (Solo se muestran si tienen valor) */}
                     <div className="detalle-badges-row">
-                        <MovieBadge texto={pelicula.condicion} variante="condicion" />
-                        <MovieBadge texto={pelicula.formato} variante="formato" />
-                        <MovieBadge texto={pelicula.genero} variante="genero" />
+                        {pelicula.condicion && <MovieBadge texto={pelicula.condicion} variante="condicion" />}
+                        {pelicula.formato && <MovieBadge texto={pelicula.formato} variante="formato" />}
+                        {pelicula.genero && <MovieBadge texto={pelicula.genero} variante="genero" />}
                     </div>
 
                     {/* Título y Precio */}
@@ -62,21 +66,19 @@ export default function DetalleDePelicula() {
                         <span className="detalle-precio-etiqueta">ARS</span>
                     </div>
 
-                    {/* Ficha técnica entre líneas divisorias */}
+                    {/* Ficha técnica completa */}
                     <div className="detalle-ficha-tecnica">
                         <div className="ficha-fila">
                             <span className="ficha-etiqueta">Director</span>
                             <span className="ficha-dato">
-                                {/* Extraemos el nombre de cada DirectorDTO */}
-                                {pelicula.directores?.map(d => d.nombre).join(', ')}
+                                {pelicula.directores?.map(d => d.director || d.nombre).join(', ')}
                             </span>
                         </div>
 
                         <div className="ficha-fila">
                             <span className="ficha-etiqueta">Elenco</span>
                             <span className="ficha-dato">
-                                {/* Extraemos el nombre de cada ActorDTO */}
-                                {pelicula.actores?.map(a => a.nombre).join(', ')}
+                                {pelicula.actores?.map(a => a.actor || a.nombre).join(', ')}
                             </span>
                         </div>
 
@@ -84,6 +86,13 @@ export default function DetalleDePelicula() {
                             <span className="ficha-etiqueta">Lanzamiento</span>
                             <span className="ficha-dato">
                                 {pelicula.fechaSalida}
+                            </span>
+                        </div>
+
+                        <div className="ficha-fila">
+                            <span className="ficha-etiqueta">Stock</span>
+                            <span className="ficha-dato">
+                                {pelicula.stock} unidades
                             </span>
                         </div>
                     </div>
