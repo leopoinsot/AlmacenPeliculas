@@ -2,28 +2,40 @@
     max-width: 1120px;
     margin: 0 auto;
     padding: 32px 48px;
+    color: #FFFFFF;
+}
+
+.detalle-mensaje {
+    color: #D1D5DB;
+    padding: 24px 0;
 }
 
 .btn-volver-catalogo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     background-color: #131924;
     border: 1px solid #252C38;
     border-radius: 8px;
     color: #9CA3AF;
     font-size: 12px;
-    font-weight: 500;
-    padding: 8px 16px;
+    font-weight: 600;
+    padding: 10px 16px;
     cursor: pointer;
-    margin-bottom: 24px;
+    margin-bottom: 28px;
+    transition: color 0.2s ease, border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .btn-volver-catalogo:hover {
     color: #FFFFFF;
-    border-color: #374151;
+    border-color: #F59E0B;
+    background-color: #191F2B;
 }
 
 .detalle-grid {
     display: grid;
-    grid-template-columns: 330px 1fr;
+    grid-template-columns: 330px minmax(0, 1fr);
     gap: 48px;
     align-items: start;
 }
@@ -31,10 +43,11 @@
 .detalle-columna-imagen {
     width: 100%;
     aspect-ratio: 2 / 3;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
     background-color: #131924;
     border: 1px solid #252C38;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 25%);
 }
 
 .detalle-columna-imagen img {
@@ -45,18 +58,21 @@
 }
 
 .detalle-columna-info {
+    min-width: 0;
     padding-top: 8px;
 }
 
 /* Badges superiores */
+
 .detalle-badges-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .movie-badge {
-    padding: 4px 10px;
+    padding: 5px 10px;
     border-radius: 6px;
     font-size: 11px;
     font-weight: 700;
@@ -78,47 +94,124 @@
     color: #F59E0B;
 }
 
-/* Título y Precio */
+/* Título y precio */
+
 .detalle-titulo {
-    font-size: 38px;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.15;
     font-weight: 800;
     color: #FFFFFF;
-    margin-bottom: 10px;
+    margin: 0 0 14px;
+    overflow-wrap: anywhere;
 }
 
 .detalle-precio-row {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
 }
 
 .detalle-precio-valor {
-    font-size: 26px;
+    font-size: 28px;
+    line-height: 1.2;
     font-weight: 800;
     color: #F59E0B;
 }
 
 .detalle-precio-etiqueta {
     font-size: 12px;
-    color: #6B7280;
+    color: #9CA3AF;
+}
+
+/* Indicador de stock */
+
+.detalle-stock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border: 1px solid;
+    border-radius: 12px;
+}
+
+.detalle-stock-disponible {
+    background: rgb(16 185 129 / 7%);
+    border-color: rgb(16 185 129 / 25%);
+}
+
+.detalle-stock-agotado {
+    background: rgb(239 68 68 / 7%);
+    border-color: rgb(239 68 68 / 25%);
+}
+
+.detalle-stock-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.detalle-stock-disponible .detalle-stock-icono {
+    color: #10B981;
+    background: rgb(16 185 129 / 13%);
+}
+
+.detalle-stock-agotado .detalle-stock-icono {
+    color: #F87171;
+    background: rgb(239 68 68 / 13%);
+}
+
+.detalle-stock-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.detalle-stock-titulo {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.detalle-stock-disponible .detalle-stock-titulo {
+    color: #34D399;
+}
+
+.detalle-stock-agotado .detalle-stock-titulo {
+    color: #F87171;
+}
+
+.detalle-stock-cantidad {
+    font-size: 12px;
+    color: #9CA3AF;
 }
 
 /* Ficha técnica */
+
 .detalle-ficha-tecnica {
-    border-top: 1px solid #1F2937;
-    border-bottom: 1px solid #1F2937;
-    padding: 18px 0;
+    border-top: 1px solid #252C38;
+    border-bottom: 1px solid #252C38;
+    padding: 20px 0;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin-bottom: 24px;
+    gap: 16px;
+    margin-bottom: 26px;
 }
 
 .ficha-fila {
     display: grid;
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
     font-size: 13px;
+    line-height: 1.5;
 }
 
 .ficha-etiqueta {
@@ -126,20 +219,206 @@
 }
 
 .ficha-dato {
-    color: #FFFFFF;
+    color: #F3F4F6;
     font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
 /* Sinopsis */
+
+.detalle-sinopsis-bloque {
+    margin-bottom: 28px;
+}
+
 .detalle-sinopsis-bloque h2 {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: #FFFFFF;
-    margin-bottom: 10px;
+    margin: 0 0 12px;
 }
 
 .detalle-sinopsis-bloque p {
     font-size: 13px;
+    color: #A1A1AA;
+    line-height: 1.8;
+    white-space: pre-line;
+    margin: 0;
+}
+
+/* Botón principal del carrito */
+
+.detalle-acciones {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-agregar-carrito-principal {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 15px 20px;
+    border: 1px solid #FBBF24;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #D97706 100%);
+    color: #111318;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.15px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgb(245 158 11 / 18%);
+    transition: transform 0.2s ease, box-shadow 0.2s ease,
+    filter 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-agregar-carrito-principal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+            110deg,
+            transparent 20%,
+            rgb(255 255 255 / 25%) 48%,
+            transparent 72%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+
+.btn-agregar-carrito-principal:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgb(245 158 11 / 30%);
+    filter: brightness(1.06);
+}
+
+.btn-agregar-carrito-principal:hover:not(:disabled)::before {
+    transform: translateX(120%);
+}
+
+.btn-agregar-carrito-principal:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+}
+
+.btn-agregar-carrito-principal:focus-visible {
+    outline: 3px solid #FDE68A;
+    outline-offset: 4px;
+}
+
+.icono-carrito {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+}
+
+.btn-agregar-carrito-principal > span {
+    position: relative;
+    z-index: 1;
+}
+
+.carrito-flecha {
+    margin-left: auto;
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.btn-agregar-carrito-principal:hover:not(:disabled) .carrito-flecha {
+    transform: translateX(4px);
+}
+
+.btn-agregar-carrito-principal:disabled,
+.btn-agregar-carrito-principal.btn-carrito-agotado {
+    cursor: not-allowed;
+    background: #252C38;
+    color: #717987;
+    border-color: #374151;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+}
+
+.btn-agregar-carrito-principal:disabled::before {
+    display: none;
+}
+
+.detalle-compra-nota {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 11px;
     color: #9CA3AF;
-    line-height: 1.6;
+}
+
+.detalle-compra-nota span {
+    color: #10B981;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* Diseño adaptable */
+
+@media (max-width: 800px) {
+    .detalle-container {
+        padding: 28px 24px;
+    }
+
+    .detalle-grid {
+        grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .detalle-titulo {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .detalle-container {
+        padding: 20px 16px 32px;
+    }
+
+    .detalle-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+    }
+
+    .detalle-columna-imagen {
+        width: min(100%, 300px);
+        margin: 0 auto;
+    }
+
+    .detalle-columna-info {
+        padding-top: 0;
+    }
+
+    .detalle-titulo {
+        font-size: 29px;
+    }
+
+    .ficha-fila {
+        grid-template-columns: 95px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .btn-agregar-carrito-principal {
+        min-height: 54px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-agregar-carrito-principal,
+    .btn-agregar-carrito-principal::before,
+    .carrito-flecha {
+        transition: none;
+    }
 }

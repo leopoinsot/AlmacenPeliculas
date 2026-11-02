@@ -94,8 +94,7 @@ class PeliculaServiceTest {
         assertThat(resultado.titulo()).isEqualTo("Matrix");
         assertThat(resultado.actores()).extracting(ActorDTO::actor).containsExactly("Actor Nuevo");
         assertThat(resultado.directores()).extracting(DirectorDTO::director).containsExactly("Director Nuevo");
-        // El stock se fuerza a 1 al crear, sin importar lo que traiga el DTO de entrada
-        assertThat(resultado.stock()).isEqualTo(1);
+        assertThat(resultado.stock()).isEqualTo(99);
         verify(actorRepository).save(any(Actor.class));
         verify(directorRepository).save(any(Director.class));
     }
@@ -103,14 +102,12 @@ class PeliculaServiceTest {
     @Test
     void crearPelicula_actorEncontradoPorId_noLoVuelveACrear() {
         Actor actorExistente = mock(Actor.class);
-        when(actorExistente.getIdActor()).thenReturn(5L);
-        when(actorExistente.getActor()).thenReturn("Actor Existente");
+        when(actorExistente.toDTO()).thenReturn(new ActorDTO(5L, "Actor Existente"));
 
         ActorDTO actorDTO = new ActorDTO(5L, "Actor Existente");
         DirectorDTO directorDTO = new DirectorDTO(1L, "Director X");
         Director directorExistente = mock(Director.class);
-        when(directorExistente.getIdDirector()).thenReturn(1L);
-        when(directorExistente.getDirector()).thenReturn("Director X");
+        when(directorExistente.toDTO()).thenReturn(new DirectorDTO(1L, "Director X"));
 
         when(actorRepository.findById(5L)).thenReturn(Optional.of(actorExistente));
         when(directorRepository.findById(1L)).thenReturn(Optional.of(directorExistente));
@@ -127,13 +124,11 @@ class PeliculaServiceTest {
 
     @Test
     void crearPelicula_idActorInexistente_caeAResolverPorNombre() {
-        // Se manda un idActor que no existe en la base; el service debe intentar
-        // resolverlo por nombre antes de crear uno nuevo.
         ActorDTO actorDTO = new ActorDTO(123L, "Actor Reencontrado");
         DirectorDTO directorDTO = new DirectorDTO(null, "Director Nuevo");
 
         Actor actorPorNombre = mock(Actor.class);
-        when(actorPorNombre.getActor()).thenReturn("Actor Reencontrado");
+        when(actorPorNombre.toDTO()).thenReturn(new ActorDTO(null, "Actor Reencontrado"));
 
         when(actorRepository.findById(123L)).thenReturn(Optional.empty());
         when(actorRepository.findByActor("Actor Reencontrado")).thenReturn(Optional.of(actorPorNombre));
@@ -147,6 +142,31 @@ class PeliculaServiceTest {
         verify(actorRepository).findById(123L);
         verify(actorRepository).findByActor("Actor Reencontrado");
         verify(actorRepository, never()).save(any());
+    }
+
+    @Test
+    void crearPelicula_idDirectorInexistente_caeAResolverPorNombre() {
+        ActorDTO actorDTO = new ActorDTO(null, "Actor Nuevo");
+        DirectorDTO directorDTO = new DirectorDTO(456L, "Director Reencontrado");
+
+        Actor actorNuevo = mock(Actor.class);
+        when(actorNuevo.toDTO()).thenReturn(new ActorDTO(null, "Actor Nuevo"));
+        when(actorRepository.findByActor("Actor Nuevo")).thenReturn(Optional.empty());
+        when(actorRepository.save(any(Actor.class))).thenReturn(actorNuevo);
+
+        Director directorPorNombre = mock(Director.class);
+        when(directorPorNombre.toDTO()).thenReturn(new DirectorDTO(null, "Director Reencontrado"));
+
+        when(directorRepository.findById(456L)).thenReturn(Optional.empty());
+        when(directorRepository.findByDirector("Director Reencontrado")).thenReturn(Optional.of(directorPorNombre));
+        when(peliculaRepository.save(any(Pelicula.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        PeliculaDTO resultado = peliculaService.crearPelicula(dtoConActorYDirector(actorDTO, directorDTO));
+
+        assertThat(resultado.directores()).extracting(DirectorDTO::director).containsExactly("Director Reencontrado");
+        verify(directorRepository).findById(456L);
+        verify(directorRepository).findByDirector("Director Reencontrado");
+        verify(directorRepository, never()).save(any());
     }
 
     // ---------- obtenerPelicula ----------
@@ -213,7 +233,6 @@ class PeliculaServiceTest {
         PeliculaDTO resultado = peliculaService.actualizarPelicula(1L, dtoActualizado);
 
         assertThat(resultado.titulo()).isEqualTo("Matrix");
-        // A diferencia de crearPelicula, acá el stock SÍ viene del DTO
         assertThat(resultado.stock()).isEqualTo(99);
         verify(peliculaRepository).save(existente);
     }
@@ -251,5 +270,103 @@ class PeliculaServiceTest {
                 .hasMessageContaining("99");
 
         verify(peliculaRepository, never()).deleteById(any());
+    }
+
+    // ---------- Gestión de Actores ----------
+
+    @Test
+    void obtenerActores_devuelveListaDeActorDTO() {
+        Actor actor = mock(Actor.class);
+        when(actor.toDTO()).thenReturn(new ActorDTO(1L, "Keanu Reeves"));
+        when(actorRepository.findAll()).thenReturn(List.of(actor));
+
+        List<ActorDTO> resultado = peliculaService.obtenerActores();
+
+        assertThat(resultado).hasSize(1);
+        assertThat(resultado.get(0).actor()).isEqualTo("Keanu Reeves");
+    }
+
+    @Test
+    void crearActor_guardaYDevuelveDTO() {
+        ActorDTO dto = new ActorDTO(null, "Tom Cruise");
+        Actor actorGuardado = mock(Actor.class);
+        when(actorGuardado.toDTO()).thenReturn(new ActorDTO(10L, "Tom Cruise"));
+
+        when(actorRepository.save(any(Actor.class))).thenReturn(actorGuardado);
+
+        ActorDTO resultado = peliculaService.crearActor(dto);
+
+        assertThat(resultado.idActor()).isEqualTo(10L);
+        assertThat(resultado.actor()).isEqualTo("Tom Cruise");
+        verify(actorRepository).save(any(Actor.class));
+    }
+
+    @Test
+    void eliminarActor_existente_eliminaCorrectamente() {
+        when(actorRepository.existsById(1L)).thenReturn(true);
+
+        peliculaService.eliminarActor(1L);
+
+        verify(actorRepository).deleteById(1L);
+    }
+
+    @Test
+    void eliminarActor_inexistente_lanzaNoSuchElementException() {
+        when(actorRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> peliculaService.eliminarActor(99L))
+                .isInstanceOf(NoSuchElementException.class)
+                .hasMessageContaining("99");
+
+        verify(actorRepository, never()).deleteById(any());
+    }
+
+    // ---------- Gestión de Directores ----------
+
+    @Test
+    void obtenerDirectores_devuelveListaDeDirectorDTO() {
+        Director director = mock(Director.class);
+        when(director.toDTO()).thenReturn(new DirectorDTO(2L, "Christopher Nolan"));
+        when(directorRepository.findAll()).thenReturn(List.of(director));
+
+        List<DirectorDTO> resultado = peliculaService.obtenerDirectores();
+
+        assertThat(resultado).hasSize(1);
+        assertThat(resultado.get(0).director()).isEqualTo("Christopher Nolan");
+    }
+
+    @Test
+    void crearDirector_guardaYDevuelveDTO() {
+        DirectorDTO dto = new DirectorDTO(null, "Quentin Tarantino");
+        Director directorGuardado = mock(Director.class);
+        when(directorGuardado.toDTO()).thenReturn(new DirectorDTO(20L, "Quentin Tarantino"));
+
+        when(directorRepository.save(any(Director.class))).thenReturn(directorGuardado);
+
+        DirectorDTO resultado = peliculaService.crearDirector(dto);
+
+        assertThat(resultado.idDirector()).isEqualTo(20L);
+        assertThat(resultado.director()).isEqualTo("Quentin Tarantino");
+        verify(directorRepository).save(any(Director.class));
+    }
+
+    @Test
+    void eliminarDirector_existente_eliminaCorrectamente() {
+        when(directorRepository.existsById(1L)).thenReturn(true);
+
+        peliculaService.eliminarDirector(1L);
+
+        verify(directorRepository).deleteById(1L);
+    }
+
+    @Test
+    void eliminarDirector_inexistente_lanzaNoSuchElementException() {
+        when(directorRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> peliculaService.eliminarDirector(99L))
+                .isInstanceOf(NoSuchElementException.class)
+                .hasMessageContaining("99");
+
+        verify(directorRepository, never()).deleteById(any());
     }
 }

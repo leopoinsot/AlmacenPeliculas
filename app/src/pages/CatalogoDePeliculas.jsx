@@ -11,7 +11,8 @@ export default function CatalogoDePeliculas() {
     useEffect(() => {
         obtenerPeliculas(0)
             .then((datos) => {
-                setPeliculas(datos);
+                const listaPeliculas = datos.content ? datos.content : datos;
+                setPeliculas(listaPeliculas);
                 setCargando(false);
             })
             .catch((err) => {

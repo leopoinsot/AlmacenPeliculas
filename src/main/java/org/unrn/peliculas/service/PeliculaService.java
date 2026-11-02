@@ -16,7 +16,6 @@ import org.unrn.peliculas.model.exception.PeliculaNotFoundException;
 import org.unrn.peliculas.repository.ActorRepository;
 import org.unrn.peliculas.repository.DirectorRepository;
 import org.unrn.peliculas.repository.PeliculaRepository;
-import org.unrn.peliculas.util.Mapper;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -36,20 +35,31 @@ public class PeliculaService implements IPeliculaService {
     @Override
     @Transactional
     public PeliculaDTO crearPelicula(PeliculaDTO p) {
-        Pelicula pelicula = new Pelicula(
-                p.titulo(), p.fechaSalida(),
-                resolverActores(p.actores()), resolverDirectores(p.directores()),
-                p.formato(), p.genero(), p.sinopsis(), p.condicion(),
-                p.imagenChica(), p.imagenGrande(), p.precio(), 1);
+        var pelicula = new Pelicula(
+                p.titulo(),
+                p.fechaSalida(),
+                resolverActores(p.actores()),
+                resolverDirectores(p.directores()),
+                p.formato(),
+                p.genero(),
+                p.sinopsis(),
+                p.condicion(),
+                p.imagenChica(),
+                p.imagenGrande(),
+                p.precio(),
+                p.stock()
+        );
 
-        return Mapper.peliculaToDTO(peliculaRepository.save(pelicula));
+        var peliculaGuardada = peliculaRepository.save(pelicula);
+
+        return peliculaGuardada.toDTO();
     }
 
     @Override
     @Transactional(readOnly = true)
     public PeliculaDTO obtenerPelicula(Long id) {
         return peliculaRepository.findById(id)
-                .map(Mapper::peliculaToDTO)
+                .map(Pelicula::toDTO)
                 .orElseThrow(() -> new NoSuchElementException(
                         "No existe película con id " + id));
     }
@@ -60,7 +70,7 @@ public class PeliculaService implements IPeliculaService {
         Pageable pageable = PageRequest.of(page, SIZE, Sort.by("fechaSalida").descending());
         return peliculaRepository.findAll(pageable)
                 .stream()
-                .map(Mapper::peliculaToDTO)
+                .map(Pelicula::toDTO)
                 .toList();
     }
 
@@ -89,7 +99,7 @@ public class PeliculaService implements IPeliculaService {
         p.setPrecio(dto.precio());
         p.setStock(dto.stock());
 
-        return Mapper.peliculaToDTO(peliculaRepository.save(p));
+        return peliculaRepository.save(p).toDTO();
     }
 
     @Override
@@ -108,7 +118,7 @@ public class PeliculaService implements IPeliculaService {
     public List<ActorDTO> obtenerActores() {
         return actorRepository.findAll()
                 .stream()
-                .map(Mapper::actorToDTO)
+                .map(Actor::toDTO)
                 .toList();
     }
 
@@ -116,7 +126,7 @@ public class PeliculaService implements IPeliculaService {
     @Transactional
     public ActorDTO crearActor(ActorDTO dto) {
         Actor actor = new Actor(dto.actor());
-        return Mapper.actorToDTO(actorRepository.save(actor));
+        return actorRepository.save(actor).toDTO();
     }
 
     @Override
@@ -135,7 +145,7 @@ public class PeliculaService implements IPeliculaService {
     public List<DirectorDTO> obtenerDirectores() {
         return directorRepository.findAll()
                 .stream()
-                .map(Mapper::directorToDTO)
+                .map(Director::toDTO)
                 .toList();
     }
 
@@ -143,7 +153,7 @@ public class PeliculaService implements IPeliculaService {
     @Transactional
     public DirectorDTO crearDirector(DirectorDTO dto) {
         Director director = new Director(dto.director());
-        return Mapper.directorToDTO(directorRepository.save(director));
+        return directorRepository.save(director).toDTO();
     }
 
     @Override

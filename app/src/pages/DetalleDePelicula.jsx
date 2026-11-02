@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
 import { obtenerPeliculaPorId } from '../services/PeliculaServices.js';
+import { agregarAlCarrito } from '../services/CarritoServices.js';
+
+import { useCarrito } from '../componentes/CarritoContext.jsx';
+
 import MovieBadge from '../componentes/MovieBadge.jsx';
+
 import '../styles/DetalleDePelicula.css';
 
 export default function DetalleDePelicula() {
@@ -11,99 +17,304 @@ export default function DetalleDePelicula() {
     const [pelicula, setPelicula] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
+    const [agregando, setAgregando] = useState(false);
+
+    const {
+        actualizarCantidadCarrito
+    } = useCarrito();
+
+    const ID_CLIENTE_FIJO = 1;
 
     useEffect(() => {
+        let activo = true;
+
+        setCargando(true);
+        setError(null);
+
         obtenerPeliculaPorId(id)
             .then((datos) => {
-                setPelicula(datos);
-                setCargando(false);
+                if (activo) {
+                    setPelicula(datos);
+                }
             })
             .catch((err) => {
-                setError(err.message);
-                setCargando(false);
+                if (activo) {
+                    setError(err.message);
+                }
+            })
+            .finally(() => {
+                if (activo) {
+                    setCargando(false);
+                }
             });
+
+        return () => {
+            activo = false;
+        };
     }, [id]);
 
-    if (cargando) return <main className="detalle-container"><p>Cargando detalle...</p></main>;
-    if (error) return <main className="detalle-container"><p>Error: {error}</p></main>;
+    const stockDisponible = Number(pelicula?.stock ?? 0);
+    const hayStock = stockDisponible > 0;
+
+    const manejarAgregarAlCarrito = async () => {
+        if (!pelicula || !hayStock || agregando) return;
+
+        try {
+            setAgregando(true);
+
+            await agregarAlCarrito(
+                ID_CLIENTE_FIJO,
+                pelicula.idPelicula || pelicula.id
+            );
+
+            await actualizarCantidadCarrito(ID_CLIENTE_FIJO);
+
+            alert('¡Película agregada al carrito con éxito!');
+
+        } catch (err) {
+            alert('No se pudo agregar al carrito: ' + err.message);
+
+        } finally {
+            setAgregando(false);
+        }
+    };
+
+    if (cargando) {
+        return (
+            <main className="detalle-container">
+                <p className="detalle-mensaje">
+                    Cargando detalle...
+                </p>
+            </main>
+        );
+    }
+
+    if (error) {
+        return (
+            <main className="detalle-container">
+                <p className="detalle-mensaje">
+                    Error: {error}
+                </p>
+
+                <button
+                    className="btn-volver-catalogo"
+                    onClick={() => navigate(-1)}
+                >
+                    ← Volver
+                </button>
+            </main>
+        );
+    }
+
     if (!pelicula) return null;
 
     return (
         <main className="detalle-container">
-            {/* Botón para volver */}
+
             <button
                 className="btn-volver-catalogo"
                 onClick={() => navigate(-1)}
             >
-                &lt; Volver
+                ← Volver al catálogo
             </button>
 
-            {/* Estructura principal de 2 columnas */}
             <div className="detalle-grid">
+
                 <div className="detalle-columna-imagen">
                     <img
-                        src={pelicula.imagenGrande}
+                        src={pelicula.imagenGrande || pelicula.imagenChica}
                         alt={`Póster de ${pelicula.titulo}`}
                     />
                 </div>
 
-                {/* Columna derecha: Información detallada */}
                 <div className="detalle-columna-info">
-                    {/* Etiquetas superiores (Solo se muestran si tienen valor) */}
+
                     <div className="detalle-badges-row">
-                        {pelicula.condicion && <MovieBadge texto={pelicula.condicion} variante="condicion" />}
-                        {pelicula.formato && <MovieBadge texto={pelicula.formato} variante="formato" />}
-                        {pelicula.genero && <MovieBadge texto={pelicula.genero} variante="genero" />}
+
+                        {pelicula.condicion && (
+                            <MovieBadge
+                                texto={pelicula.condicion}
+                                variante="condicion"
+                            />
+                        )}
+
+                        {pelicula.formato && (
+                            <MovieBadge
+                                texto={pelicula.formato}
+                                variante="formato"
+                            />
+                        )}
+
+                        {pelicula.genero && (
+                            <MovieBadge
+                                texto={pelicula.genero}
+                                variante="genero"
+                            />
+                        )}
+
                     </div>
 
-                    {/* Título y Precio */}
-                    <h1 className="detalle-titulo">{pelicula.titulo}</h1>
+                    <h1 className="detalle-titulo">
+                        {pelicula.titulo}
+                    </h1>
 
                     <div className="detalle-precio-row">
+
                         <span className="detalle-precio-valor">
-                            ARS {pelicula.precio?.toLocaleString('es-AR')}
+                            ARS{' '}
+                            {pelicula.precio?.toLocaleString('es-AR') ?? '0'}
                         </span>
-                        <span className="detalle-precio-etiqueta">ARS</span>
+
+                        <span className="detalle-precio-etiqueta">
+                            Precio final
+                        </span>
+
                     </div>
 
-                    {/* Ficha técnica completa */}
+                    <div
+                        className={`detalle-stock ${
+                            hayStock
+                                ? 'detalle-stock-disponible'
+                                : 'detalle-stock-agotado'
+                        }`}
+                    >
+
+                        <span className="detalle-stock-icono">
+                            {hayStock ? '✓' : '!'}
+                        </span>
+
+                        <div className="detalle-stock-texto">
+
+                            <span className="detalle-stock-titulo">
+                                {hayStock
+                                    ? 'Disponible'
+                                    : 'Producto agotado'}
+                            </span>
+
+                            <span className="detalle-stock-cantidad">
+                                {hayStock
+                                    ? `${stockDisponible} ${
+                                        stockDisponible === 1
+                                            ? 'unidad'
+                                            : 'unidades'
+                                    }`
+                                    : 'No hay unidades disponibles actualmente'}
+                            </span>
+
+                        </div>
+
+                    </div>
+
                     <div className="detalle-ficha-tecnica">
+
                         <div className="ficha-fila">
-                            <span className="ficha-etiqueta">Director</span>
+                            <span className="ficha-etiqueta">
+                                Director
+                            </span>
+
                             <span className="ficha-dato">
-                                {pelicula.directores?.map(d => d.director || d.nombre).join(', ')}
+                                {pelicula.directores
+                                    ?.map((d) => d.director || d.nombre)
+                                    .join(', ') || 'No especificado'}
                             </span>
                         </div>
 
                         <div className="ficha-fila">
-                            <span className="ficha-etiqueta">Elenco</span>
+                            <span className="ficha-etiqueta">
+                                Elenco
+                            </span>
+
                             <span className="ficha-dato">
-                                {pelicula.actores?.map(a => a.actor || a.nombre).join(', ')}
+                                {pelicula.actores
+                                    ?.map((a) => a.actor || a.nombre)
+                                    .join(', ') || 'No especificado'}
                             </span>
                         </div>
 
                         <div className="ficha-fila">
-                            <span className="ficha-etiqueta">Lanzamiento</span>
+                            <span className="ficha-etiqueta">
+                                Lanzamiento
+                            </span>
+
                             <span className="ficha-dato">
-                                {pelicula.fechaSalida}
+                                {pelicula.fechaSalida || 'No especificado'}
                             </span>
                         </div>
 
                         <div className="ficha-fila">
-                            <span className="ficha-etiqueta">Stock</span>
+                            <span className="ficha-etiqueta">
+                                Stock
+                            </span>
+
                             <span className="ficha-dato">
-                                {pelicula.stock} unidades
+                                {stockDisponible} unidades
                             </span>
                         </div>
+
                     </div>
 
-                    {/* Sinopsis */}
                     <div className="detalle-sinopsis-bloque">
-                        <h2>Sinopsis de la Película</h2>
-                        <p>{pelicula.sinopsis}</p>
+
+                        <h2>Sinopsis de la película</h2>
+
+                        <p>
+                            {pelicula.sinopsis || 'Sinopsis no disponible.'}
+                        </p>
+
                     </div>
+
+                    <div className="detalle-acciones">
+
+                        <button
+                            className={`btn-agregar-carrito-principal ${
+                                !hayStock ? 'btn-carrito-agotado' : ''
+                            }`}
+                            onClick={manejarAgregarAlCarrito}
+                            disabled={!hayStock || agregando}
+                        >
+
+                            <svg
+                                className="icono-carrito"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+
+                            <span>
+                                {!hayStock
+                                    ? 'Sin stock disponible'
+                                    : agregando
+                                        ? 'Agregando...'
+                                        : 'Agregar al carrito'}
+                            </span>
+
+                            {hayStock && !agregando && (
+                                <span className="carrito-flecha">
+                                    →
+                                </span>
+                            )}
+
+                        </button>
+
+                        <p className="detalle-compra-nota">
+                            <span>✓</span> Unidades sujetas a disponibilidad
+                        </p>
+
+                    </div>
+
                 </div>
+
             </div>
+
         </main>
     );
 }

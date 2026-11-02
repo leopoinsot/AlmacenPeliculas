@@ -1,6 +1,7 @@
 package org.unrn.peliculas.model.entity;
 
 import jakarta.persistence.*;
+import org.unrn.peliculas.model.dto.DirectorDTO;
 
 @Entity
 @Table(name = "director")
@@ -25,5 +26,9 @@ public class Director {
 
     public String getDirector() {
         return director;
+    }
+
+    public DirectorDTO toDTO() {
+        return new DirectorDTO(this.idDirector, this.director);
     }
 }

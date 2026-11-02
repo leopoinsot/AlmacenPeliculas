@@ -1,6 +1,7 @@
 package org.unrn.peliculas.model.entity;
 
 import jakarta.persistence.*;
+import org.unrn.peliculas.model.dto.ActorDTO;
 
 @Entity
 @Table(name = "actor")
@@ -29,5 +30,9 @@ public class Actor {
 
     public String getActor() {
         return actor;
+    }
+
+    public ActorDTO toDTO() {
+        return new ActorDTO(this.idActor, this.actor);
     }
 }

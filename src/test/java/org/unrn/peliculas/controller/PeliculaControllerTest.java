@@ -13,11 +13,9 @@ import org.unrn.peliculas.model.dto.PeliculaDTO;
 import org.unrn.peliculas.model.exception.PeliculaNotFoundException;
 import org.unrn.peliculas.service.IPeliculaService;
 import tools.jackson.databind.ObjectMapper;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -92,7 +90,6 @@ class PeliculaControllerTest {
     }
 
     // ---------- POST /peliculas ----------
-
     @Test
     void crearPelicula_devuelve201ConCuerpoCreado() throws Exception {
         PeliculaDTO entrada = peliculaDeEjemplo(null);
@@ -154,5 +151,101 @@ class PeliculaControllerTest {
         mockMvc.perform(delete("/peliculas/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No existe película con id 99"));
+    }
+
+    // ---------- ACTORES ----------
+
+    @Test
+    void obtenerActores_devuelve200ConLista() throws Exception {
+        when(peliculaService.obtenerActores()).thenReturn(List.of(new ActorDTO(1L, "Keanu Reeves")));
+
+        mockMvc.perform(get("/peliculas/actores"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].actor").value("Keanu Reeves"));
+
+        verify(peliculaService).obtenerActores();
+    }
+
+    @Test
+    void crearActor_devuelve201ConCuerpoCreado() throws Exception {
+        ActorDTO entrada = new ActorDTO(null, "Tom Cruise");
+        ActorDTO creado = new ActorDTO(10L, "Tom Cruise");
+        when(peliculaService.crearActor(any(ActorDTO.class))).thenReturn(creado);
+
+        mockMvc.perform(post("/peliculas/actores")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(entrada)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idActor").value(10))
+                .andExpect(jsonPath("$.actor").value("Tom Cruise"));
+    }
+
+    @Test
+    void eliminarActor_existente_devuelve204() throws Exception {
+        doNothing().when(peliculaService).eliminarActor(1L);
+
+        mockMvc.perform(delete("/peliculas/actores/1"))
+                .andExpect(status().isNoContent());
+
+        verify(peliculaService).eliminarActor(1L);
+    }
+
+    @Test
+    void eliminarActor_inexistente_devuelve404() throws Exception {
+        doThrow(new NoSuchElementException("No existe actor con id 99"))
+                .when(peliculaService).eliminarActor(99L);
+
+        mockMvc.perform(delete("/peliculas/actores/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("No existe actor con id 99"));
+    }
+
+    // ---------- DIRECTORES ----------
+
+    @Test
+    void obtenerDirectores_devuelve200ConLista() throws Exception {
+        when(peliculaService.obtenerDirectores()).thenReturn(List.of(new DirectorDTO(1L, "Christopher Nolan")));
+
+        mockMvc.perform(get("/peliculas/directores"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].director").value("Christopher Nolan"));
+
+        verify(peliculaService).obtenerDirectores();
+    }
+
+    @Test
+    void crearDirector_devuelve201ConCuerpoCreado() throws Exception {
+        DirectorDTO entrada = new DirectorDTO(null, "Quentin Tarantino");
+        DirectorDTO creado = new DirectorDTO(20L, "Quentin Tarantino");
+        when(peliculaService.crearDirector(any(DirectorDTO.class))).thenReturn(creado);
+
+        mockMvc.perform(post("/peliculas/directores")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(entrada)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idDirector").value(20))
+                .andExpect(jsonPath("$.director").value("Quentin Tarantino"));
+    }
+
+    @Test
+    void eliminarDirector_existente_devuelve204() throws Exception {
+        doNothing().when(peliculaService).eliminarDirector(1L);
+
+        mockMvc.perform(delete("/peliculas/directores/1"))
+                .andExpect(status().isNoContent());
+
+        verify(peliculaService).eliminarDirector(1L);
+    }
+
+    @Test
+    void eliminarDirector_inexistente_devuelve404() throws Exception {
+        doThrow(new NoSuchElementException("No existe director con id 99"))
+                .when(peliculaService).eliminarDirector(99L);
+
+        mockMvc.perform(delete("/peliculas/directores/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("No existe director con id 99"));
     }
 }
