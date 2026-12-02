@@ -1,0 +1,90 @@
+{
+  "realm": "almacen-peliculas",
+  "enabled": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "roles": {
+    "client": {
+      "almacen-frontend": [
+        {
+          "name": "catalogo:admin",
+          "description": "Permite administrar el catálogo de películas"
+        },
+        {
+          "name": "carrito:cliente",
+          "description": "Permite gestionar el carrito y confirmar compras"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "almacen-frontend",
+      "name": "Almacen Peliculas SPA",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "fullScopeAllowed": true
+    }
+  ],
+  "groups": [
+    {
+      "name": "administradores",
+      "path": "/administradores",
+      "clientRoles": {
+        "almacen-frontend": [
+          "catalogo:admin",
+          "carrito:cliente"
+        ]
+      }
+    },
+    {
+      "name": "clientes",
+      "path": "/clientes",
+      "clientRoles": {
+        "almacen-frontend": [
+          "carrito:cliente"
+        ]
+      }
+    }
+  ],
+  "defaultGroups": [
+    "/clientes"
+  ]
+}

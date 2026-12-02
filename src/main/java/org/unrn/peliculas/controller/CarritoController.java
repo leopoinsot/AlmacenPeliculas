@@ -3,10 +3,13 @@ package org.unrn.peliculas.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.unrn.peliculas.model.dto.CarritoDTO;
 import org.unrn.peliculas.model.dto.CompraDTO;
 import org.unrn.peliculas.service.ICarritoService;
+import org.unrn.peliculas.service.ClienteIdentityService;
 
 @RestController
 @RequestMapping("/carrito")
@@ -16,40 +19,48 @@ public class CarritoController {
     @Autowired
     private ICarritoService carritoService;
 
-    @PostMapping("/{idCliente}/agregar/{idPelicula}")
+    @Autowired
+    private ClienteIdentityService clienteIdentityService;
+
+    @PostMapping("/agregar/{idPelicula}")
     public ResponseEntity<Void> agregarAlCarrito(
-            @PathVariable Long idCliente,
-            @PathVariable Long idPelicula) {
-        carritoService.agregarAlCarrito(idCliente, idPelicula);
+            @PathVariable Long idPelicula,
+            @AuthenticationPrincipal Jwt jwt) {
+        carritoService.agregarAlCarrito(clienteIdentityService.obtenerIdCliente(jwt), idPelicula);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @GetMapping("/{idCliente}")
-    public ResponseEntity<CarritoDTO> obtenerCarrito(@PathVariable Long idCliente) {
-        return ResponseEntity.ok(carritoService.obtenerCarrito(idCliente));
+    @GetMapping
+    public ResponseEntity<CarritoDTO> obtenerCarrito(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(carritoService.obtenerCarrito(clienteIdentityService.obtenerIdCliente(jwt)));
     }
 
-    @DeleteMapping("/{idCliente}/items/{idItemCarrito}")
+    @DeleteMapping("/items/{idItemCarrito}")
     public ResponseEntity<Void> eliminarProductoDelCarrito(
-            @PathVariable Long idCliente,
-            @PathVariable Long idItemCarrito) {
-        carritoService.eliminarProductoDelCarrito(idItemCarrito, idCliente);
+            @PathVariable Long idItemCarrito,
+            @AuthenticationPrincipal Jwt jwt) {
+        carritoService.eliminarProductoDelCarrito(
+                idItemCarrito,
+                clienteIdentityService.obtenerIdCliente(jwt)
+        );
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{idCliente}/comprar")
-    public ResponseEntity<CompraDTO> realizarCompra(@PathVariable Long idCliente) {
-        CompraDTO compra = carritoService.realizarCompra(idCliente);
+    @PostMapping("/comprar")
+    public ResponseEntity<CompraDTO> realizarCompra(@AuthenticationPrincipal Jwt jwt) {
+        CompraDTO compra = carritoService.realizarCompra(clienteIdentityService.obtenerIdCliente(jwt));
         return ResponseEntity.status(HttpStatus.CREATED).body(compra);
     }
 
-    @GetMapping("/{idCliente}/cantidad")
-    public ResponseEntity<Integer> cantidadProductos(@PathVariable Long idCliente) {
-        return ResponseEntity.ok(carritoService.cantidadProductosDelCarrito(idCliente));
+    @GetMapping("/cantidad")
+    public ResponseEntity<Integer> cantidadProductos(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(
+                carritoService.cantidadProductosDelCarrito(clienteIdentityService.obtenerIdCliente(jwt))
+        );
     }
 
-    @GetMapping("/{idCliente}/total")
-    public ResponseEntity<Double> sumaTotal(@PathVariable Long idCliente) {
-        return ResponseEntity.ok(carritoService.sumaTotalCompra(idCliente));
+    @GetMapping("/total")
+    public ResponseEntity<Double> sumaTotal(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(carritoService.sumaTotalCompra(clienteIdentityService.obtenerIdCliente(jwt)));
     }
 }

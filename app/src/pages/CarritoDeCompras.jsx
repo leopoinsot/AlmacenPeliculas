@@ -25,8 +25,6 @@ export default function CarritoDeCompras() {
     const [eliminando, setEliminando] = useState(null);
     const [comprando, setComprando] = useState(false);
 
-    const ID_CLIENTE_FIJO = 1;
-
     // Cargar los datos del carrito.
     const cargarDatosCarrito = useCallback(async () => {
         try {
@@ -38,9 +36,9 @@ export default function CarritoDeCompras() {
                 sumaTotal,
                 cantidad
             ] = await Promise.all([
-                obtenerCarrito(ID_CLIENTE_FIJO),
-                obtenerSumaTotal(ID_CLIENTE_FIJO),
-                obtenerCantidadProductos(ID_CLIENTE_FIJO)
+                obtenerCarrito(),
+                obtenerSumaTotal(),
+                obtenerCantidadProductos()
             ]);
 
             const cantidadActual = Number(cantidad) || 0;
@@ -75,10 +73,7 @@ export default function CarritoDeCompras() {
             setEliminando(idItemCarrito);
             setError(null);
 
-            await eliminarProductoDelCarrito(
-                ID_CLIENTE_FIJO,
-                idItemCarrito
-            );
+            await eliminarProductoDelCarrito(idItemCarrito);
 
             await cargarDatosCarrito();
 
@@ -99,7 +94,7 @@ export default function CarritoDeCompras() {
             setComprando(true);
             setError(null);
 
-            await realizarCompra(ID_CLIENTE_FIJO);
+            await realizarCompra();
 
             setCarrito({ items: [] });
             setTotal(0);

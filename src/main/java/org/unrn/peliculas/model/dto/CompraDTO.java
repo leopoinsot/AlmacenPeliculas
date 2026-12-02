@@ -8,7 +8,7 @@ public record CompraDTO(
         LocalDateTime fecha,
         Double total,
         Double descuentoAplicado,
-        Long idCliente,
+       ClienteDTO cliente,
         List<DetalleCompraDTO> detalles
 ) {
 }

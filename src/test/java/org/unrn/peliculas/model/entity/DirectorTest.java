@@ -13,8 +13,6 @@ class DirectorTest {
     void constructorYToDTO_conservanElNombreDelDirector() {
         Director director = new Director("Lana Wachowski");
 
-        assertThat(director.getDirector()).isEqualTo("Lana Wachowski");
-        assertThat(director.getIdDirector()).isNull();
         assertThat(director.toDTO()).isEqualTo(new DirectorDTO(null, "Lana Wachowski"));
     }
 
@@ -25,7 +23,6 @@ class DirectorTest {
         id.setAccessible(true);
         id.set(director, 6L);
 
-        assertThat(director.getIdDirector()).isEqualTo(6L);
         assertThat(director.toDTO()).isEqualTo(new DirectorDTO(6L, "Lana Wachowski"));
     }
 }

@@ -17,6 +17,8 @@ import org.unrn.peliculas.repository.ActorRepository;
 import org.unrn.peliculas.repository.DirectorRepository;
 import org.unrn.peliculas.repository.PeliculaRepository;
 
+import java.sql.ClientInfoStatus;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -34,25 +36,59 @@ public class PeliculaService implements IPeliculaService {
 
     @Override
     @Transactional
-    public PeliculaDTO crearPelicula(PeliculaDTO p) {
+    public PeliculaDTO crearPelicula(PeliculaDTO peliculaDTO) {
+
+        List<Actor> actoresResueltos = resolverActores(peliculaDTO.actores());
+        List<Director> directoresResueltos = resolverDirectores(peliculaDTO.directores());
+
         var pelicula = new Pelicula(
-                p.titulo(),
-                p.fechaSalida(),
-                resolverActores(p.actores()),
-                resolverDirectores(p.directores()),
-                p.formato(),
-                p.genero(),
-                p.sinopsis(),
-                p.condicion(),
-                p.imagenChica(),
-                p.imagenGrande(),
-                p.precio(),
-                p.stock()
+                peliculaDTO.titulo(),
+                peliculaDTO.fechaSalida(),
+                actoresResueltos,
+                directoresResueltos,
+                peliculaDTO.formato(),
+                peliculaDTO.genero(),
+                peliculaDTO.sinopsis(),
+                peliculaDTO.condicion(),
+                peliculaDTO.imagenChica(),
+                peliculaDTO.imagenGrande(),
+                peliculaDTO.precio(),
+                peliculaDTO.stock()
         );
 
         var peliculaGuardada = peliculaRepository.save(pelicula);
 
         return peliculaGuardada.toDTO();
+    }
+
+    private List<Actor> resolverActores(List<ActorDTO> actoresDTO) {
+        List<Actor> actores = new ArrayList<>();
+        for (ActorDTO actorDTO : actoresDTO) {
+            Actor actor = actorDTO.idActor() == null
+                    ? null
+                    : actorRepository.findById(actorDTO.idActor()).orElse(null);
+            if (actor == null) {
+                actor = actorRepository.findByActor(actorDTO.actor())
+                        .orElseGet(() -> actorRepository.save(new Actor(actorDTO.actor())));
+            }
+            actores.add(actor);
+        }
+        return actores;
+    }
+
+    private List<Director> resolverDirectores(List<DirectorDTO> directoresDTO) {
+        List<Director> directores = new ArrayList<>();
+        for (DirectorDTO directorDTO : directoresDTO) {
+            Director director = directorDTO.idDirector() == null
+                    ? null
+                    : directorRepository.findById(directorDTO.idDirector()).orElse(null);
+            if (director == null) {
+                director = directorRepository.findByDirector(directorDTO.director())
+                        .orElseGet(() -> directorRepository.save(new Director(directorDTO.director())));
+            }
+            directores.add(director);
+        }
+        return directores;
     }
 
     @Override
@@ -76,28 +112,27 @@ public class PeliculaService implements IPeliculaService {
 
     @Override
     @Transactional
-    public PeliculaDTO actualizarPelicula(Long id, PeliculaDTO dto) {
+    public PeliculaDTO actualizarPelicula(Long id, PeliculaDTO peliculaDTO) {
         Pelicula p = peliculaRepository.findById(id)
                 .orElseThrow(() -> new PeliculaNotFoundException("No existe película con id " + id));
 
-        p.setTitulo(dto.titulo());
-        p.setFechaSalida(dto.fechaSalida());
+        List<Actor> actoresResueltos = resolverActores(peliculaDTO.actores());
+        List<Director> directoresResueltos = resolverDirectores(peliculaDTO.directores());
 
-        // Limpiar y agregar a la colección existente (requerido por Hibernate)
-        p.getActores().clear();
-        p.getActores().addAll(resolverActores(dto.actores()));
-
-        p.getDirectores().clear();
-        p.getDirectores().addAll(resolverDirectores(dto.directores()));
-
-        p.setFormato(dto.formato());
-        p.setGenero(dto.genero());
-        p.setSinopsis(dto.sinopsis());
-        p.setCondicion(dto.condicion());
-        p.setImagenChica(dto.imagenChica());
-        p.setImagenGrande(dto.imagenGrande());
-        p.setPrecio(dto.precio());
-        p.setStock(dto.stock());
+        p.actualizarDatos(
+                peliculaDTO.titulo(),
+                peliculaDTO.fechaSalida(),
+                actoresResueltos,
+                directoresResueltos,
+                peliculaDTO.formato(),
+                peliculaDTO.genero(),
+                peliculaDTO.sinopsis(),
+                peliculaDTO.condicion(),
+                peliculaDTO.imagenChica(),
+                peliculaDTO.imagenGrande(),
+                peliculaDTO.precio(),
+                peliculaDTO.stock()
+        );
 
         return peliculaRepository.save(p).toDTO();
     }
@@ -163,44 +198,5 @@ public class PeliculaService implements IPeliculaService {
             throw new NoSuchElementException("No existe director con id " + id);
         }
         directorRepository.deleteById(id);
-    }
-
-    // --- MÉTODOS PRIVADOS ---
-    private List<Actor> resolverActores(List<ActorDTO> dtos) {
-        if (dtos == null) return List.of();
-        return dtos.stream()
-                .filter(dto -> dto != null && dto.actor() != null && !dto.actor().isBlank())
-                .map(this::resolverActor)
-                .toList();
-    }
-
-    private List<Director> resolverDirectores(List<DirectorDTO> dtos) {
-        if (dtos == null) return List.of();
-        return dtos.stream()
-                .filter(dto -> dto != null && dto.director() != null && !dto.director().isBlank())
-                .map(this::resolverDirector)
-                .toList();
-    }
-
-    private Actor resolverActor(ActorDTO dto) {
-        if (dto.idActor() != null) {
-            Optional<Actor> existente = actorRepository.findById(dto.idActor());
-            if (existente.isPresent()) {
-                return existente.get();
-            }
-        }
-        return actorRepository.findByActor(dto.actor())
-                .orElseGet(() -> actorRepository.save(new Actor(dto.actor())));
-    }
-
-    private Director resolverDirector(DirectorDTO dto) {
-        if (dto.idDirector() != null) {
-            Optional<Director> existente = directorRepository.findById(dto.idDirector());
-            if (existente.isPresent()) {
-                return existente.get();
-            }
-        }
-        return directorRepository.findByDirector(dto.director())
-                .orElseGet(() -> directorRepository.save(new Director(dto.director())));
     }
 }

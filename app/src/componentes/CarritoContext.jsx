@@ -28,11 +28,11 @@ export function CarritoProvider({ children }) {
         );
     }, []);
 
-    const actualizarCantidadCarrito = useCallback(async (clienteId) => {
+    const actualizarCantidadCarrito = useCallback(async () => {
         const solicitud = ++solicitudActual.current;
 
         try {
-            const respuesta = await obtenerCantidadProductos(clienteId);
+            const respuesta = await obtenerCantidadProductos();
 
             const cantidad = Number(
                 typeof respuesta === 'object' && respuesta !== null

@@ -48,7 +48,6 @@ class DetalleCompraTest {
         id.setAccessible(true);
         id.set(detalle, 13L);
 
-        assertThat(detalle.id()).isEqualTo("13");
         assertThat(detalle.toDTO().idDetalleCompra()).isEqualTo(13L);
     }
 
@@ -63,7 +62,8 @@ class DetalleCompraTest {
     }
 
     private static Pelicula pelicula() {
-        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31), List.of(), List.of(),
+        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31),
+                List.of(new Actor("Actor")), List.of(new Director("Director")),
                 Formato.DVD, Genero.Accion, "Sinopsis", "Nuevo",
                 "chica.jpg", "grande.jpg", 75.0, 3);
     }

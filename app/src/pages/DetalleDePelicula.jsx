@@ -5,6 +5,7 @@ import { obtenerPeliculaPorId } from '../services/PeliculaServices.js';
 import { agregarAlCarrito } from '../services/CarritoServices.js';
 
 import { useCarrito } from '../componentes/CarritoContext.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 import MovieBadge from '../componentes/MovieBadge.jsx';
 
@@ -22,8 +23,8 @@ export default function DetalleDePelicula() {
     const {
         actualizarCantidadCarrito
     } = useCarrito();
-
-    const ID_CLIENTE_FIJO = 1;
+    const { autenticado, tieneRol, iniciarSesion } = useAuth();
+    const puedeComprar = autenticado && tieneRol('carrito:cliente');
 
     useEffect(() => {
         let activo = true;
@@ -57,17 +58,14 @@ export default function DetalleDePelicula() {
     const hayStock = stockDisponible > 0;
 
     const manejarAgregarAlCarrito = async () => {
-        if (!pelicula || !hayStock || agregando) return;
+        if (!pelicula || !hayStock || agregando || !puedeComprar) return;
 
         try {
             setAgregando(true);
 
-            await agregarAlCarrito(
-                ID_CLIENTE_FIJO,
-                pelicula.idPelicula || pelicula.id
-            );
+            await agregarAlCarrito(pelicula.idPelicula || pelicula.id);
 
-            await actualizarCantidadCarrito(ID_CLIENTE_FIJO);
+            await actualizarCantidadCarrito();
 
             alert('¡Película agregada al carrito con éxito!');
 
@@ -265,45 +263,57 @@ export default function DetalleDePelicula() {
 
                     <div className="detalle-acciones">
 
-                        <button
-                            className={`btn-agregar-carrito-principal ${
-                                !hayStock ? 'btn-carrito-agotado' : ''
-                            }`}
-                            onClick={manejarAgregarAlCarrito}
-                            disabled={!hayStock || agregando}
-                        >
-
-                            <svg
-                                className="icono-carrito"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
+                        {puedeComprar && (
+                            <button
+                                className={`btn-agregar-carrito-principal ${
+                                    !hayStock ? 'btn-carrito-agotado' : ''
+                                }`}
+                                onClick={manejarAgregarAlCarrito}
+                                disabled={!hayStock || agregando}
                             >
-                                <circle cx="9" cy="21" r="1" />
-                                <circle cx="20" cy="21" r="1" />
 
-                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                            </svg>
+                                <svg
+                                    className="icono-carrito"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="9" cy="21" r="1" />
+                                    <circle cx="20" cy="21" r="1" />
 
-                            <span>
-                                {!hayStock
-                                    ? 'Sin stock disponible'
-                                    : agregando
-                                        ? 'Agregando...'
-                                        : 'Agregar al carrito'}
-                            </span>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                </svg>
 
-                            {hayStock && !agregando && (
-                                <span className="carrito-flecha">
-                                    →
+                                <span>
+                                    {!hayStock
+                                        ? 'Sin stock disponible'
+                                        : agregando
+                                            ? 'Agregando...'
+                                            : 'Agregar al carrito'}
                                 </span>
-                            )}
 
-                        </button>
+                                {hayStock && !agregando && (
+                                    <span className="carrito-flecha">
+                                        →
+                                    </span>
+                                )}
+
+                            </button>
+                        )}
+
+                        {!autenticado && (
+                            <button
+                                type="button"
+                                className="btn-agregar-carrito-principal"
+                                onClick={iniciarSesion}
+                            >
+                                Iniciar sesión para comprar
+                            </button>
+                        )}
 
                         <p className="detalle-compra-nota">
                             <span>✓</span> Unidades sujetas a disponibilidad

@@ -1,4 +1,6 @@
-const API_URL = 'http://127.0.0.1:8080/carrito';
+import { apiFetch } from './apiFetch.js';
+
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080'}/carrito`;
 
 async function procesarRespuesta(respuesta) {
     if (!respuesta.ok) {
@@ -14,38 +16,38 @@ async function procesarRespuesta(respuesta) {
     return texto ? JSON.parse(texto) : null;
 }
 
-export async function obtenerCarrito(idCliente) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}`);
+export async function obtenerCarrito() {
+    const respuesta = await apiFetch(API_URL, {}, true);
     return procesarRespuesta(respuesta);
 }
 
-export async function agregarAlCarrito(idCliente, idPelicula) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}/agregar/${idPelicula}`, {
+export async function agregarAlCarrito(idPelicula) {
+    const respuesta = await apiFetch(`${API_URL}/agregar/${idPelicula}`, {
         method: 'POST'
-    });
+    }, true);
     return procesarRespuesta(respuesta);
 }
 
-export async function eliminarProductoDelCarrito(idCliente, idItemCarrito) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}/items/${idItemCarrito}`, {
+export async function eliminarProductoDelCarrito(idItemCarrito) {
+    const respuesta = await apiFetch(`${API_URL}/items/${idItemCarrito}`, {
         method: 'DELETE'
-    });
+    }, true);
     return procesarRespuesta(respuesta);
 }
 
-export async function obtenerCantidadProductos(idCliente) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}/cantidad`);
+export async function obtenerCantidadProductos() {
+    const respuesta = await apiFetch(`${API_URL}/cantidad`, {}, true);
     return procesarRespuesta(respuesta);
 }
 
-export async function obtenerSumaTotal(idCliente) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}/total`);
+export async function obtenerSumaTotal() {
+    const respuesta = await apiFetch(`${API_URL}/total`, {}, true);
     return procesarRespuesta(respuesta);
 }
 
-export async function realizarCompra(idCliente) {
-    const respuesta = await fetch(`${API_URL}/${idCliente}/comprar`, {
+export async function realizarCompra() {
+    const respuesta = await apiFetch(`${API_URL}/comprar`, {
         method: 'POST'
-    });
+    }, true);
     return procesarRespuesta(respuesta);
 }

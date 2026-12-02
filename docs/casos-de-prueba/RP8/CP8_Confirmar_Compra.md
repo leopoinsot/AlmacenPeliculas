@@ -3,7 +3,7 @@
 ## Escenario: Confirmar una compra con stock suficiente
 
 **Given** que existe un cliente cuyo carrito no está vacío y hay stock suficiente para cada película  
-**When** se envía `POST /carrito/{idCliente}/comprar`  
+**When** el cliente autenticado envía `POST /carrito/comprar`  
 **Then** la API responde `201 Created` con el DTO de compra  
 **And** se guarda una compra con sus detalles y el total calculado  
 **And** se descuenta del stock la cantidad comprada de cada película  
@@ -19,7 +19,7 @@
 ## Escenario: Rechazar la compra con el carrito vacío
 
 **Given** que el cliente existe y su carrito está vacío  
-**When** se envía `POST /carrito/{idCliente}/comprar`  
+**When** el cliente autenticado envía `POST /carrito/comprar`  
 **Then** `generarCompra()` lanza `IllegalStateException`  
 **And** el manejador genérico responde `500 Internal Server Error`  
 **And** no se guarda una compra
@@ -32,13 +32,6 @@
 **And** el manejador genérico responde `500 Internal Server Error`  
 **And** no se crea la compra, no se reduce el stock y el carrito no se vacía
 
-## Escenario: Confirmar una compra de cliente inexistente
-
-**Given** que no existe el cliente indicado  
-**When** se envía `POST /carrito/{idCliente}/comprar`  
-**Then** se lanza `NoSuchElementException`  
-**And** la API responde `404 Not Found`
-
 ## Escenario: Verificar descuentos aplicados a la compra
 
 **Given** que se confirma una compra con stock suficiente  
@@ -48,6 +41,6 @@
 
 ## Escenario: Verificar autenticación en la compra
 
-**Given** que se invoca `POST /carrito/{idCliente}/comprar` sin credenciales  
+**Given** que se invoca `POST /carrito/comprar` sin un token válido con rol `carrito:cliente`  
 **When** el controlador procesa la solicitud  
-**Then** el endpoint no exige autenticación ni verifica que el solicitante sea el cliente indicado, según el código revisado
+**Then** la API responde `401 Unauthorized` o `403 Forbidden` y no genera una compra

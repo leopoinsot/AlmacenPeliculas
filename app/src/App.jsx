@@ -7,6 +7,7 @@ import DetalleDePelicula from './pages/DetalleDePelicula.jsx';
 import CarritoDeCompras from './pages/CarritoDeCompras.jsx';
 
 import Navbar from './componentes/Navbar.jsx';
+import RequireRole from './auth/RequireRole.jsx';
 import './styles/App.css';
 
 function App() {
@@ -16,10 +17,18 @@ function App() {
                 <Navbar />
                 <Routes>
                     <Route path="/" element={<CatalogoDePeliculas />} />
-                    <Route path="/admin" element={<GestionDePeliculas />} />
-                    <Route path="/admin/nueva" element={<AltaPelicula />} />
-                    <Route path="/admin/editar/:id" element={<ModificarPelicula />} />
-                    <Route path="/carrito" element={<CarritoDeCompras />} />
+                    <Route path="/admin" element={
+                        <RequireRole role="catalogo:admin"><GestionDePeliculas /></RequireRole>
+                    } />
+                    <Route path="/admin/nueva" element={
+                        <RequireRole role="catalogo:admin"><AltaPelicula /></RequireRole>
+                    } />
+                    <Route path="/admin/editar/:id" element={
+                        <RequireRole role="catalogo:admin"><ModificarPelicula /></RequireRole>
+                    } />
+                    <Route path="/carrito" element={
+                        <RequireRole role="carrito:cliente"><CarritoDeCompras /></RequireRole>
+                    } />
 
                     {/* Ruta ajustada a plural para coincidir con MovieCard */}
                     <Route path="/peliculas/:id" element={<DetalleDePelicula />} />

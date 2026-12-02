@@ -38,15 +38,16 @@ public class CarritoService implements ICarritoService {
     @Override
     @Transactional(readOnly = true)
     public CarritoDTO obtenerCarrito(Long clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId)
+        var cliente = clienteRepository.findById(clienteId)
                 .orElseThrow(() -> new NoSuchElementException("No existe cliente con id " + clienteId));
+
         return cliente.carrito();
     }
 
     @Override
     @Transactional
     public void eliminarProductoDelCarrito(Long itemCarritoId, Long clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId)
+        var cliente = clienteRepository.findById(clienteId)
                 .orElseThrow(() -> new NoSuchElementException("No existe cliente con id " + clienteId));
 
         cliente.quitarProductoDelCarrito(itemCarritoId);

@@ -20,14 +20,6 @@ public class Director {
         this.director = director;
     }
 
-    public Long getIdDirector() {
-        return idDirector;
-    }
-
-    public String getDirector() {
-        return director;
-    }
-
     public DirectorDTO toDTO() {
         return new DirectorDTO(this.idDirector, this.director);
     }

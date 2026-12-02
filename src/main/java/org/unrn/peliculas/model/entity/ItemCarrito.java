@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.unrn.peliculas.model.dto.ItemCarritoDTO;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Table(name = "items_carrito")
@@ -31,36 +32,44 @@ public class ItemCarrito {
     }
 
     public boolean esDePelicula(Pelicula pelicula) {
-        return this.pelicula != null
-                && this.pelicula.equals(pelicula);
+        Objects.requireNonNull(pelicula, "La película no puede ser nula.");
+        return this.pelicula.equals(pelicula);
     }
 
     public boolean tieneId(Long id) {
         return this.id != null && this.id.equals(id);
     }
 
+    public boolean tieneStockSuficiente(int cantidadRequerida) {
+        return this.pelicula.tieneStockSuficiente(cantidadRequerida);
+    }
+
+    public Double precio(){
+        return pelicula.precio();
+    }
+
     public Pelicula pelicula() {
         return this.pelicula;
     }
 
-    public Long id() {
-        return this.id;
+    public DetalleCompra procesarCompra(Compra compra, int cantidad, LocalDateTime fechaCompra) {
+        this.pelicula.reducirStock(cantidad);
+        double precioUnitario = this.pelicula.precioConDescuento(fechaCompra);
+        return new DetalleCompra(compra, this.pelicula, cantidad, precioUnitario);
+    }
+
+    public double calcularDescuentoTotal(int cantidad, LocalDateTime fechaCompra) {
+        double descuentoUnitario = this.pelicula.precio() - this.pelicula.precioConDescuento(fechaCompra);
+        return descuentoUnitario * cantidad;
     }
 
     public ItemCarritoDTO toDTO() {
         if (this.pelicula == null) {
-            throw new IllegalStateException(
-                    "El ítem del carrito no tiene una película asociada."
-            );
+            throw new IllegalStateException("El ítem del carrito no tiene una película asociada.");
         }
-
-        LocalDateTime fechaConsulta = LocalDateTime.now();
-
         return new ItemCarritoDTO(
                 this.id,
-                this.pelicula.toDTO(),
-                this.pelicula.precio(),
-                this.pelicula.precioConDescuento(fechaConsulta)
+                this.pelicula.toDTO()
         );
     }
 }

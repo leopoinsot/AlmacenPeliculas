@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 import org.unrn.peliculas.model.Formato;
 import org.unrn.peliculas.model.Genero;
@@ -12,6 +15,8 @@ import org.unrn.peliculas.model.dto.DirectorDTO;
 import org.unrn.peliculas.model.dto.PeliculaDTO;
 import org.unrn.peliculas.model.exception.PeliculaNotFoundException;
 import org.unrn.peliculas.service.IPeliculaService;
+import org.unrn.peliculas.security.KeycloakGrantedAuthoritiesConverter;
+import org.unrn.peliculas.security.SecurityConfiguration;
 import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,10 +25,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PeliculaController.class)
+@Import({SecurityConfiguration.class, KeycloakGrantedAuthoritiesConverter.class})
 class PeliculaControllerTest {
 
     @Autowired
@@ -35,6 +42,10 @@ class PeliculaControllerTest {
     @MockitoBean
     private IPeliculaService peliculaService;
 
+    private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor administradorAutenticado() {
+        return jwt().authorities(new SimpleGrantedAuthority("catalogo:admin"));
+    }
+
     private PeliculaDTO peliculaDeEjemplo(Long id) {
         return new PeliculaDTO(
                 id, "Matrix", LocalDate.of(1999, 3, 31),
@@ -42,7 +53,7 @@ class PeliculaControllerTest {
                 List.of(new DirectorDTO(1L, "Lana Wachowski")),
                 Formato.BlueRay, Genero.Ciencia_Ficcion,
                 "Un hacker descubre la verdad sobre su realidad.",
-                "Nuevo", "chica.jpg", "grande.jpg", 4999.99, 5);
+                "Nuevo", "chica.jpg", "grande.jpg", 4999.99, 4999.99, 5);
     }
 
     // ---------- GET /peliculas ----------
@@ -97,11 +108,23 @@ class PeliculaControllerTest {
         when(peliculaService.crearPelicula(any(PeliculaDTO.class))).thenReturn(creada);
 
         mockMvc.perform(post("/peliculas")
+                        .with(administradorAutenticado())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(entrada)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.idPelicula").value(1))
                 .andExpect(jsonPath("$.titulo").value("Matrix"));
+    }
+
+    @Test
+    void crearPelicula_clienteNoAdministrador_devuelve403() throws Exception {
+        mockMvc.perform(post("/peliculas")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("carrito:cliente")))
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(peliculaDeEjemplo(null))))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(peliculaService);
     }
 
     // ---------- PUT /peliculas/{id} ----------
@@ -112,6 +135,7 @@ class PeliculaControllerTest {
         when(peliculaService.actualizarPelicula(eq(1L), any(PeliculaDTO.class))).thenReturn(actualizada);
 
         mockMvc.perform(put("/peliculas/1")
+                        .with(administradorAutenticado())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(actualizada)))
                 .andExpect(status().isOk())
@@ -125,6 +149,7 @@ class PeliculaControllerTest {
                 .thenThrow(new PeliculaNotFoundException("No existe película con id 99"));
 
         mockMvc.perform(put("/peliculas/99")
+                        .with(administradorAutenticado())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isNotFound())
@@ -137,7 +162,7 @@ class PeliculaControllerTest {
     void eliminarPelicula_existente_devuelve204() throws Exception {
         doNothing().when(peliculaService).eliminarPelicula(1L);
 
-        mockMvc.perform(delete("/peliculas/1"))
+        mockMvc.perform(delete("/peliculas/1").with(administradorAutenticado()))
                 .andExpect(status().isNoContent());
 
         verify(peliculaService).eliminarPelicula(1L);
@@ -148,7 +173,7 @@ class PeliculaControllerTest {
         doThrow(new PeliculaNotFoundException("No existe película con id 99"))
                 .when(peliculaService).eliminarPelicula(99L);
 
-        mockMvc.perform(delete("/peliculas/99"))
+        mockMvc.perform(delete("/peliculas/99").with(administradorAutenticado()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No existe película con id 99"));
     }
@@ -174,6 +199,7 @@ class PeliculaControllerTest {
         when(peliculaService.crearActor(any(ActorDTO.class))).thenReturn(creado);
 
         mockMvc.perform(post("/peliculas/actores")
+                        .with(administradorAutenticado())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(entrada)))
                 .andExpect(status().isCreated())
@@ -185,7 +211,7 @@ class PeliculaControllerTest {
     void eliminarActor_existente_devuelve204() throws Exception {
         doNothing().when(peliculaService).eliminarActor(1L);
 
-        mockMvc.perform(delete("/peliculas/actores/1"))
+        mockMvc.perform(delete("/peliculas/actores/1").with(administradorAutenticado()))
                 .andExpect(status().isNoContent());
 
         verify(peliculaService).eliminarActor(1L);
@@ -196,7 +222,7 @@ class PeliculaControllerTest {
         doThrow(new NoSuchElementException("No existe actor con id 99"))
                 .when(peliculaService).eliminarActor(99L);
 
-        mockMvc.perform(delete("/peliculas/actores/99"))
+        mockMvc.perform(delete("/peliculas/actores/99").with(administradorAutenticado()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No existe actor con id 99"));
     }
@@ -222,6 +248,7 @@ class PeliculaControllerTest {
         when(peliculaService.crearDirector(any(DirectorDTO.class))).thenReturn(creado);
 
         mockMvc.perform(post("/peliculas/directores")
+                        .with(administradorAutenticado())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(entrada)))
                 .andExpect(status().isCreated())
@@ -233,7 +260,7 @@ class PeliculaControllerTest {
     void eliminarDirector_existente_devuelve204() throws Exception {
         doNothing().when(peliculaService).eliminarDirector(1L);
 
-        mockMvc.perform(delete("/peliculas/directores/1"))
+        mockMvc.perform(delete("/peliculas/directores/1").with(administradorAutenticado()))
                 .andExpect(status().isNoContent());
 
         verify(peliculaService).eliminarDirector(1L);
@@ -244,7 +271,7 @@ class PeliculaControllerTest {
         doThrow(new NoSuchElementException("No existe director con id 99"))
                 .when(peliculaService).eliminarDirector(99L);
 
-        mockMvc.perform(delete("/peliculas/directores/99"))
+        mockMvc.perform(delete("/peliculas/directores/99").with(administradorAutenticado()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No existe director con id 99"));
     }

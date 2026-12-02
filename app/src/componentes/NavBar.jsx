@@ -2,20 +2,28 @@ import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 
 import { useCarrito } from './CarritoContext.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 import '../styles/navbar.css';
 
 export default function Navbar() {
+    const { cantidadItems, actualizarCantidadCarrito } = useCarrito();
     const {
-        cantidadItems,
-        actualizarCantidadCarrito
-    } = useCarrito();
-
-    const ID_CLIENTE_FIJO = 1;
+        autenticado,
+        inicializado,
+        error,
+        usuario,
+        roles,
+        tieneRol,
+        iniciarSesion,
+        cerrarSesion
+    } = useAuth();
 
     useEffect(() => {
-        actualizarCantidadCarrito(ID_CLIENTE_FIJO);
-    }, [actualizarCantidadCarrito]);
+        if (autenticado && tieneRol('carrito:cliente')) {
+            actualizarCantidadCarrito();
+        }
+    }, [autenticado, tieneRol, actualizarCantidadCarrito]);
 
     return (
         <nav className="navbar">
@@ -31,20 +39,31 @@ export default function Navbar() {
                     Catálogo
                 </NavLink>
 
-                <NavLink to="/admin">
-                    Administración
-                </NavLink>
+                {autenticado && tieneRol('catalogo:admin') && (
+                    <NavLink to="/admin">Administración</NavLink>
+                )}
 
-                <NavLink
-                    to="/carrito"
-                    className="navbar-carrito-link"
-                >
-                    🛒 Carrito{' '}
+                {autenticado && tieneRol('carrito:cliente') && (
+                    <NavLink to="/carrito" className="navbar-carrito-link">
+                        🛒 Carrito{' '}
 
-                    <span className="carrito-badge">
-                        {cantidadItems}
+                        <span className="carrito-badge">{cantidadItems}</span>
+                    </NavLink>
+                )}
+
+                {inicializado && autenticado && usuario && (
+                    <span className="navbar-user" title={roles.join(', ')}>
+                        {usuario}{tieneRol('catalogo:admin') ? ' · Administrador' : ''}
                     </span>
-                </NavLink>
+                )}
+
+                {inicializado && (
+                    autenticado
+                        ? <button type="button" className="navbar-auth" onClick={cerrarSesion}>Cerrar sesión</button>
+                        : <button type="button" className="navbar-auth" onClick={iniciarSesion}>Iniciar sesión</button>
+                )}
+
+                {error && <span className="navbar-auth-error">Keycloak no está disponible</span>}
 
             </div>
 

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.unrn.peliculas.model.dto.CarritoDTO;
+import org.unrn.peliculas.model.dto.ClienteDTO;
 import org.unrn.peliculas.model.dto.CompraDTO;
 import org.unrn.peliculas.model.entity.Cliente;
 import org.unrn.peliculas.model.entity.Compra;
@@ -110,7 +111,8 @@ class CarritoServiceTest {
     void obtenerCarrito_clienteExistente_devuelveCarritoDTO() {
         Long clienteId = 1L;
         Cliente clienteMock = mock(Cliente.class);
-        CarritoDTO carritoEsperado = new CarritoDTO(1L, clienteId, List.of());
+        CarritoDTO carritoEsperado = new CarritoDTO(
+                1L, new ClienteDTO(clienteId, "Ana", "Pérez", "ana@example.com", null, List.of()), List.of());
 
         when(clienteRepository.findById(clienteId)).thenReturn(Optional.of(clienteMock));
         when(clienteMock.carrito()).thenReturn(carritoEsperado);

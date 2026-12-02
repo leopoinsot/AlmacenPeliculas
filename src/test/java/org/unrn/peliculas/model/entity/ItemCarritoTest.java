@@ -12,21 +12,20 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class CarritoControllerTest {
+class ItemCarritoTest {
 
     @Test
     void itemExponePeliculaYSeConvierteADTO() {
         Pelicula pelicula = new Pelicula("Matrix", LocalDate.of(1999, 3, 31),
-                List.of(), List.of(), Formato.DVD, Genero.Accion, "Sinopsis",
+                List.of(new Actor("Actor")), List.of(new Director("Director")), Formato.DVD, Genero.Accion, "Sinopsis",
                 "Nuevo", "chica.jpg", "grande.jpg", 75.0, 3);
         Carrito carrito = new Carrito(new Cliente("Ana", "Pérez", "ana@example.com"));
         ItemCarrito item = new ItemCarrito(carrito, pelicula);
 
         assertThat(item.pelicula()).isSameAs(pelicula);
-        assertThat(item.id()).isNull();
         assertThat(item.esDePelicula(pelicula)).isTrue();
         assertThat(item.tieneId(1L)).isFalse();
-        assertThat(item.toDTO()).isEqualTo(new ItemCarritoDTO(null, pelicula.toDTO(), 75.0, 75.0));
+        assertThat(item.toDTO()).isEqualTo(new ItemCarritoDTO(null, pelicula.toDTO()));
     }
 
     @Test
@@ -47,7 +46,7 @@ class CarritoControllerTest {
         id.setAccessible(true);
         id.set(item, 9L);
 
-        assertThat(item.id()).isEqualTo(9L);
+        assertThat(item.toDTO().idItemCarrito()).isEqualTo(9L);
         assertThat(item.tieneId(9L)).isTrue();
         assertThat(item.tieneId(8L)).isFalse();
     }
@@ -63,7 +62,8 @@ class CarritoControllerTest {
     }
 
     private static Pelicula pelicula() {
-        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31), List.of(), List.of(),
+        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31),
+                List.of(new Actor("Actor")), List.of(new Director("Director")),
                 Formato.DVD, Genero.Accion, "Sinopsis", "Nuevo",
                 "chica.jpg", "grande.jpg", 75.0, 3);
     }

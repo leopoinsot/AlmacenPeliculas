@@ -17,7 +17,7 @@ class CompraTest {
     void compraNuevaInicializaFechaTotalYDescuento() {
         Compra compra = new Compra(new Cliente("Ana", "Pérez", "ana@example.com"));
 
-        assertThat(compra.id()).isNull();
+        assertThat(compra.toDTO().idCompra()).isNull();
         assertThat(compra.fecha()).isNotNull();
         assertThat(compra.total()).isZero();
         assertThat(compra.descuentoAplicado()).isZero();
@@ -38,7 +38,7 @@ class CompraTest {
         CompraDTO dto = compra.toDTO();
         assertThat(dto.total()).isEqualTo(125.0);
         assertThat(dto.detalles()).hasSize(2);
-        assertThat(dto.idCliente()).isNull();
+        assertThat(dto.cliente().idCliente()).isNull();
     }
 
     @Test
@@ -48,13 +48,13 @@ class CompraTest {
         setField(cliente, "id", 7L);
         setField(compra, "id", 11L);
 
-        assertThat(compra.id()).isEqualTo("11");
         assertThat(compra.toDTO().idCompra()).isEqualTo(11L);
-        assertThat(compra.toDTO().idCliente()).isEqualTo(7L);
+        assertThat(compra.toDTO().cliente().idCliente()).isEqualTo(7L);
     }
 
     private static Pelicula pelicula() {
-        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31), List.of(), List.of(),
+        return new Pelicula("Matrix", LocalDate.of(1999, 3, 31),
+                List.of(new Actor("Actor")), List.of(new Director("Director")),
                 Formato.DVD, Genero.Accion, "Sinopsis", "Nuevo",
                 "chica.jpg", "grande.jpg", 50.0, 3);
     }

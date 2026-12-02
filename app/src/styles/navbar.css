@@ -27,6 +27,7 @@
 
 .navbar-links {
     display: flex;
+    align-items: center;
     gap: 32px;
 }
 
@@ -45,4 +46,28 @@
 .navbar-links a.active {
     color: #F59E0B;
     border-bottom: 2px solid #F59E0B;
+}
+
+.navbar-auth {
+    border: 1px solid #F59E0B;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: white;
+    background: transparent;
+    cursor: pointer;
+}
+
+.navbar-auth:hover {
+    background-color: #F59E0B;
+    color: #131924;
+}
+
+.navbar-user,
+.navbar-auth-error {
+    color: #D1D5DB;
+    font-size: 14px;
+}
+
+.navbar-auth-error {
+    color: #FCA5A5;
 }

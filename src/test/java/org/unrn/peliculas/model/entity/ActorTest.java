@@ -13,8 +13,6 @@ class ActorTest {
     void constructorYToDTO_conservanElNombreDelActor() {
         Actor actor = new Actor("Keanu Reeves");
 
-        assertThat(actor.getActor()).isEqualTo("Keanu Reeves");
-        assertThat(actor.getIdActor()).isNull();
         assertThat(actor.toDTO()).isEqualTo(new ActorDTO(null, "Keanu Reeves"));
     }
 
@@ -25,7 +23,6 @@ class ActorTest {
         id.setAccessible(true);
         id.set(actor, 5L);
 
-        assertThat(actor.getIdActor()).isEqualTo(5L);
         assertThat(actor.toDTO()).isEqualTo(new ActorDTO(5L, "Keanu Reeves"));
     }
 }

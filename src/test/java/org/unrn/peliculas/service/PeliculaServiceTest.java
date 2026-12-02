@@ -72,7 +72,7 @@ class PeliculaServiceTest {
                 null, "Matrix", LocalDate.of(1999, 3, 31),
                 List.of(actorDTO), List.of(directorDTO),
                 Formato.BlueRay, Genero.Ciencia_Ficcion,
-                "Sinopsis", "Nuevo", "chica.jpg", "grande.jpg", 4999.99, 99);
+                "Sinopsis", "Nuevo", "chica.jpg", "grande.jpg", 4999.99, 4999.99, 99);
     }
 
     // ---------- crearPelicula: resolución de actor/director ----------
@@ -174,7 +174,8 @@ class PeliculaServiceTest {
     @Test
     void obtenerPelicula_existente_devuelveDTO() {
         Pelicula pelicula = new Pelicula(
-                "Matrix", LocalDate.of(1999, 3, 31), List.of(), List.of(),
+                "Matrix", LocalDate.of(1999, 3, 31),
+                List.of(new Actor("Keanu Reeves")), List.of(new Director("Lana Wachowski")),
                 Formato.DVD, Genero.Accion, "sinopsis", "Usado", "c.jpg", "g.jpg", 100.0, 3);
         when(peliculaRepository.findById(1L)).thenReturn(Optional.of(pelicula));
 
@@ -197,7 +198,8 @@ class PeliculaServiceTest {
     @Test
     void obtenerPeliculas_pideLaPaginaOrdenadaPorFechaDescendente() {
         Pelicula pelicula = new Pelicula(
-                "Matrix", LocalDate.of(1999, 3, 31), List.of(), List.of(),
+                "Matrix", LocalDate.of(1999, 3, 31),
+                List.of(new Actor("Keanu Reeves")), List.of(new Director("Lana Wachowski")),
                 Formato.DVD, Genero.Accion, "sinopsis", "Usado", "c.jpg", "g.jpg", 100.0, 3);
         when(peliculaRepository.findAll(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(pelicula)));
@@ -218,7 +220,8 @@ class PeliculaServiceTest {
     @Test
     void actualizarPelicula_existente_actualizaYDevuelveDTO() {
         Pelicula existente = new Pelicula(
-                "Titulo Viejo", LocalDate.of(2000, 1, 1), List.of(), List.of(),
+                "Titulo Viejo", LocalDate.of(2000, 1, 1),
+                List.of(new Actor("Actor Viejo")), List.of(new Director("Director Viejo")),
                 Formato.VHS, Genero.Drama, "vieja sinopsis", "Usado", "c.jpg", "g.jpg", 50.0, 1);
         when(peliculaRepository.findById(1L)).thenReturn(Optional.of(existente));
         when(actorRepository.findByActor("Actor Nuevo")).thenReturn(Optional.empty());

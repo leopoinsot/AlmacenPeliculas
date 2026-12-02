@@ -3,7 +3,7 @@
 ## Escenario: Agregar una película con stock disponible
 
 **Given** que existe un cliente y una película cuyo stock es al menos `1`  
-**When** se envía `POST /carrito/{idCliente}/agregar/{idPelicula}`  
+**When** el cliente autenticado envía `POST /carrito/agregar/{idPelicula}`  
 **Then** la API responde `201 Created`  
 **And** se agrega un ítem al carrito del cliente
 
@@ -28,15 +28,15 @@
 **Then** se lanza `NoSuchElementException`  
 **And** la API responde `404 Not Found`
 
-## Escenario: Agregar al carrito de un cliente inexistente
+## Escenario: Verificar autenticación y perfil del cliente
 
-**Given** que el identificador de cliente no existe  
-**When** se envía la solicitud de agregar al carrito  
-**Then** se lanza `NoSuchElementException`  
-**And** la API responde `404 Not Found`
+**Given** que la solicitud llega a `POST /carrito/agregar/{idPelicula}`  
+**When** se invoca el endpoint sin un access token válido con rol `carrito:cliente`  
+**Then** la API responde `401 Unauthorized` o `403 Forbidden` sin modificar ningún carrito  
+**And** el carrito se resuelve desde el `sub` del token, nunca desde un ID de cliente recibido por URL
 
-## Escenario: Verificar autenticación del cliente
+## Escenario: Rechazar un token sin datos de perfil requeridos
 
-**Given** que la solicitud llega a `POST /carrito/{idCliente}/agregar/{idPelicula}`  
-**When** se invoca el endpoint sin credenciales de autenticación  
-**Then** el controlador no exige autenticación ni valida la identidad asociada al ID de cliente, porque no hay configuración de seguridad en el código revisado
+**Given** que el token autenticado no contiene `email`, `given_name` o `family_name`  
+**When** el cliente solicita por primera vez su carrito  
+**Then** la API responde `403 Forbidden` y no crea un perfil incompleto

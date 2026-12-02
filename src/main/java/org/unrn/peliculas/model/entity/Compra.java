@@ -48,11 +48,8 @@ public class Compra {
     }
 
     private void recalcularTotal() {
-        this.total = this.detalles.stream().mapToDouble(DetalleCompra::subtotal).sum();
-    }
-
-    public String id() {
-        return this.id != null ? this.id.toString() : null;
+        this.total = this.detalles.stream()
+                .mapToDouble(DetalleCompra::subtotal).sum();
     }
 
     public LocalDateTime fecha() {
@@ -72,20 +69,18 @@ public class Compra {
     }
 
     public CompraDTO toDTO() {
-        List<DetalleCompraDTO> detalleDTOs = this.detalles.stream()
+        var detalleDTOs = this.detalles.stream()
                 .map(DetalleCompra::toDTO)
                 .toList();
 
-        Long clienteId = (this.cliente != null && this.cliente.id() != null)
-                ? Long.valueOf(this.cliente.id())
-                : null;
+        var clienteDTO = this.cliente.toResumenDTO();
 
         return new CompraDTO(
                 this.id != null ? this.id : null,
                 this.fecha,
                 this.total,
                 this.descuentoAplicado,
-                clienteId,
+                clienteDTO,
                 detalleDTOs
         );
     }

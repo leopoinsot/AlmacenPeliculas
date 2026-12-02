@@ -37,10 +37,6 @@ public class DetalleCompra {
         return this.precioUnitario * this.cantidad;
     }
 
-    public String id() {
-        return this.id != null ? this.id.toString() : null;
-    }
-
     public Integer cantidad() {
         return this.cantidad;
     }

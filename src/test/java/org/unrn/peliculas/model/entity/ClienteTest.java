@@ -22,7 +22,8 @@ class ClienteTest {
         assertThat(cliente.id()).isNull();
         assertThat(cliente.cantidadProductosEnCarrito()).isZero();
         assertThat(cliente.sumaTotalCarrito()).isZero();
-        assertThat(cliente.carrito()).isEqualTo(new CarritoDTO(null, null, List.of()));
+        assertThat(cliente.carrito().cliente().idCliente()).isNull();
+        assertThat(cliente.carrito().items()).isEmpty();
     }
 
     @Test
@@ -80,7 +81,7 @@ class ClienteTest {
 
         assertThat(compra.total()).isEqualTo(125.0);
         assertThat(compra.detalles()).hasSize(1);
-        assertThat(pelicula.getStock()).isEqualTo(1);
+        assertThat(pelicula.stock()).isEqualTo(1);
         assertThat(cliente.cantidadProductosEnCarrito()).isZero();
     }
 
@@ -128,12 +129,13 @@ class ClienteTest {
         id.setAccessible(true);
         id.set(cliente, 21L);
 
-        assertThat(cliente.id()).isEqualTo("21");
-        assertThat(cliente.carrito().idCliente()).isEqualTo(21L);
+        assertThat(cliente.id()).isEqualTo(21L);
+        assertThat(cliente.carrito().cliente().idCliente()).isEqualTo(21L);
     }
 
     private static Pelicula pelicula(String titulo, double precio, int stock) {
-        return new Pelicula(titulo, LocalDate.of(2020, 1, 1), List.of(), List.of(),
+        return new Pelicula(titulo, LocalDate.of(2020, 1, 1),
+                List.of(new Actor("Actor")), List.of(new Director("Director")),
                 Formato.DVD, Genero.Accion, "Sinopsis", "Nuevo",
                 "chica.jpg", "grande.jpg", precio, stock);
     }

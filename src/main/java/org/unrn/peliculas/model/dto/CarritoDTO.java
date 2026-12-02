@@ -3,7 +3,7 @@ import java.util.List;
 
 public record CarritoDTO(
         Long idCarrito,
-        Long idCliente,
+        ClienteDTO cliente,
         List<ItemCarritoDTO> items
 ) {
 }

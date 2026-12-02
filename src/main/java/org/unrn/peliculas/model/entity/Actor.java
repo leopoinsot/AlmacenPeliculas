@@ -13,23 +13,10 @@ public class Actor {
     @Column(name = "actor", nullable = false, unique = true)
     private String actor;
 
-    /* Si se necesita listar películas del actor (actor.getPeliculas()), hay que agregar:
-    @ManyToMany(mappedBy = "actores")
-    private List<Pelicula> peliculas = new ArrayList<>();*/
-
     protected Actor() {
     }
-
     public Actor(String actor) {
         this.actor = actor;
-    }
-
-    public Long getIdActor() {
-        return idActor;
-    }
-
-    public String getActor() {
-        return actor;
     }
 
     public ActorDTO toDTO() {

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.unrn.peliculas.model.Formato;
 import org.unrn.peliculas.model.Genero;
 import org.unrn.peliculas.model.dto.CarritoDTO;
+import org.unrn.peliculas.model.dto.ClienteDTO;
 import org.unrn.peliculas.model.dto.ItemCarritoDTO;
 
 import java.lang.reflect.Field;
@@ -17,7 +18,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CarritoTest {
 
     private Pelicula pelicula(String titulo, double precio, int stock) {
-        return new Pelicula(titulo, LocalDate.of(2020, 1, 1), List.of(), List.of(),
+        return new Pelicula(titulo, LocalDate.of(2020, 1, 1),
+                List.of(new Actor("Actor")), List.of(new Director("Director")),
                 Formato.DVD, Genero.Accion, "Sinopsis", "Nuevo",
                 "chica.jpg", "grande.jpg", precio, stock);
     }
@@ -31,7 +33,8 @@ class CarritoTest {
         assertThat(carrito.cantidadTotalProductos()).isZero();
         assertThat(carrito.calcularTotal()).isZero();
         assertThat(carrito.id()).isNull();
-        assertThat(carrito.toDTO()).isEqualTo(new CarritoDTO(null, null, List.of()));
+        assertThat(carrito.toDTO()).isEqualTo(new CarritoDTO(
+                null, new ClienteDTO(null, "Ana", "Pérez", "ana@example.com", null, List.of()), List.of()));
     }
 
     @Test
@@ -45,7 +48,7 @@ class CarritoTest {
         assertThat(carrito.estaVacio()).isFalse();
         assertThat(carrito.cantidadTotalProductos()).isEqualTo(2);
         assertThat(carrito.calcularTotal()).isEqualTo(200.0);
-        assertThat(pelicula.getStock()).isEqualTo(2);
+        assertThat(pelicula.stock()).isEqualTo(2);
     }
 
     @Test
@@ -109,43 +112,43 @@ class CarritoTest {
 
         assertThat(compra.detalles()).hasSize(2);
         assertThat(compra.total()).isEqualTo(250.0);
-        assertThat(matrix.getStock()).isEqualTo(1);
-        assertThat(alien.getStock()).isEqualTo(1);
+        assertThat(matrix.stock()).isEqualTo(1);
+        assertThat(alien.stock()).isEqualTo(1);
         assertThat(carrito.estaVacio()).isTrue();
     }
 
     @Test
-    void generarCompra_conStockInsuficienteNoDescuentaStockNiVaciaCarrito() {
+    void generarCompra_conStockInsuficienteNoDescuentaStockNiVaciaCarrito() throws ReflectiveOperationException {
         Cliente cliente = new Cliente("Ana", "Pérez", "ana@example.com");
         Carrito carrito = new Carrito(cliente);
         Pelicula pelicula = pelicula("Matrix", 100.0, 2);
         carrito.agregarPelicula(pelicula);
         carrito.agregarPelicula(pelicula);
-        pelicula.setStock(1);
+        setField(pelicula, "stock", 1);
 
         assertThatThrownBy(carrito::generarCompra)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Stock insuficiente para la película: Matrix");
+                .hasMessageContaining("No hay stock suficiente");
 
-        assertThat(pelicula.getStock()).isEqualTo(1);
+        assertThat(pelicula.stock()).isEqualTo(1);
         assertThat(carrito.cantidadTotalProductos()).isEqualTo(2);
     }
 
     @Test
-    void generarCompra_validaTodoElStockAntesDeDescontarCualquierPelicula() {
+    void generarCompra_validaTodoElStockAntesDeDescontarCualquierPelicula() throws ReflectiveOperationException {
         Carrito carrito = new Carrito(new Cliente("Ana", "Pérez", "ana@example.com"));
         Pelicula matrix = pelicula("Matrix", 100.0, 1);
         Pelicula alien = pelicula("Alien", 50.0, 1);
         carrito.agregarPelicula(matrix);
         carrito.agregarPelicula(alien);
-        alien.setStock(0);
+        setField(alien, "stock", 0);
 
         assertThatThrownBy(carrito::generarCompra)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Stock insuficiente para la película: Alien");
+                .hasMessageContaining("No hay stock suficiente");
 
-        assertThat(matrix.getStock()).isEqualTo(1);
-        assertThat(alien.getStock()).isZero();
+        assertThat(matrix.stock()).isEqualTo(1);
+        assertThat(alien.stock()).isZero();
         assertThat(carrito.cantidadTotalProductos()).isEqualTo(2);
     }
 
@@ -162,9 +165,9 @@ class CarritoTest {
         CarritoDTO dto = carrito.toDTO();
 
         assertThat(dto.idCarrito()).isEqualTo(4L);
-        assertThat(dto.idCliente()).isEqualTo(3L);
+        assertThat(dto.cliente().idCliente()).isEqualTo(3L);
         assertThat(dto.items()).containsExactly(
-                new ItemCarritoDTO(null, pelicula.toDTO(), 100.0, 100.0));
+                new ItemCarritoDTO(null, pelicula.toDTO()));
     }
 
     private static void setItemId(ItemCarrito item, Long id) throws ReflectiveOperationException {

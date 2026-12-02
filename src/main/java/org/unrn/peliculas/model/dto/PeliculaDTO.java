@@ -19,6 +19,8 @@ public record PeliculaDTO(
         String imagenChica,
         String imagenGrande,
         Double precio,
+        Double precioUnitarioConDescuento,
         int stock
+
 ) {
 }
