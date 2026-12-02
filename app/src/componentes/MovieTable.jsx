@@ -1,6 +1,6 @@
 import MovieBadge from './MovieBadge.jsx';
 
-export default function MovieTable({ peliculas, onEditar, onEliminar }) {
+export default function MovieTable({ peliculas, onEditar, onEliminar, puedeEditar, puedeEliminar }) {
     return (
         <section className="peliculas-tabla">
             <div className="tabla-header">
@@ -54,21 +54,25 @@ export default function MovieTable({ peliculas, onEditar, onEliminar }) {
 
                     {/* Acciones */}
                     <div className="pelicula-acciones-tabla">
-                        <button
-                            className="boton-editar"
-                            title="Modificar película"
-                            onClick={() => onEditar(pelicula.idPelicula)}
-                        >
-                            ✎
-                        </button>
+                        {puedeEditar && (
+                            <button
+                                className="boton-editar"
+                                title="Modificar película"
+                                onClick={() => onEditar(pelicula.idPelicula)}
+                            >
+                                ✎
+                            </button>
+                        )}
 
-                        <button
-                            className="boton-eliminar"
-                            title="Eliminar película"
-                            onClick={() => onEliminar(pelicula.idPelicula)}
-                        >
-                            🗑
-                        </button>
+                        {puedeEliminar && (
+                            <button
+                                className="boton-eliminar"
+                                title="Eliminar película"
+                                onClick={() => onEliminar(pelicula.idPelicula)}
+                            >
+                                🗑
+                            </button>
+                        )}
                     </div>
                 </div>
             ))}

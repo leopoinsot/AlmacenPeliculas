@@ -15,6 +15,7 @@ export default function Navbar() {
         usuario,
         roles,
         tieneRol,
+        tienePermiso,
         iniciarSesion,
         cerrarSesion
     } = useAuth();
@@ -39,11 +40,11 @@ export default function Navbar() {
                     Catálogo
                 </NavLink>
 
-                {autenticado && tieneRol('catalogo:admin') && (
+                {autenticado && tienePermiso('movie-permission-read') && (
                     <NavLink to="/admin">Administración</NavLink>
                 )}
 
-                {autenticado && tieneRol('carrito:cliente') && (
+                {autenticado && tienePermiso('cart-permission-read') && (
                     <NavLink to="/carrito" className="navbar-carrito-link">
                         🛒 Carrito{' '}
 

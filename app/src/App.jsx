@@ -7,7 +7,7 @@ import DetalleDePelicula from './pages/DetalleDePelicula.jsx';
 import CarritoDeCompras from './pages/CarritoDeCompras.jsx';
 
 import Navbar from './componentes/Navbar.jsx';
-import RequireRole from './auth/RequireRole.jsx';
+import RequirePermission from './auth/RequirePermission.jsx';
 import './styles/App.css';
 
 function App() {
@@ -18,16 +18,20 @@ function App() {
                 <Routes>
                     <Route path="/" element={<CatalogoDePeliculas />} />
                     <Route path="/admin" element={
-                        <RequireRole role="catalogo:admin"><GestionDePeliculas /></RequireRole>
+                        <RequirePermission permission="movie-permission-read"><GestionDePeliculas /></RequirePermission>
                     } />
                     <Route path="/admin/nueva" element={
-                        <RequireRole role="catalogo:admin"><AltaPelicula /></RequireRole>
+                        <RequirePermission permissions={['movie-permission-read', 'movie-permission-create']}>
+                            <AltaPelicula />
+                        </RequirePermission>
                     } />
                     <Route path="/admin/editar/:id" element={
-                        <RequireRole role="catalogo:admin"><ModificarPelicula /></RequireRole>
+                        <RequirePermission permissions={['movie-permission-read', 'movie-permission-update']}>
+                            <ModificarPelicula />
+                        </RequirePermission>
                     } />
                     <Route path="/carrito" element={
-                        <RequireRole role="carrito:cliente"><CarritoDeCompras /></RequireRole>
+                        <RequirePermission permission="cart-permission-read"><CarritoDeCompras /></RequirePermission>
                     } />
 
                     {/* Ruta ajustada a plural para coincidir con MovieCard */}

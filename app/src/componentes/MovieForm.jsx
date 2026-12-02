@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext.jsx';
 import {
     crearPelicula,
     actualizarPelicula,
@@ -19,6 +20,7 @@ export default function MovieForm({
                                       mensajeExito
                                   }) {
     const navigate = useNavigate();
+    const { tienePermiso } = useAuth();
     const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
 
     // Estados básicos
@@ -84,6 +86,10 @@ export default function MovieForm({
         );
 
         if (!existe) {
+            if (!tienePermiso('movie-permission-create')) {
+                alert('No tenés permiso para crear directores.');
+                return;
+            }
             try {
                 const nuevoDirector = await crearDirector({ director: valor });
                 setDirectoresDisponibles(prev => [...prev, nuevoDirector]);
@@ -111,6 +117,10 @@ export default function MovieForm({
         );
 
         if (!existe) {
+            if (!tienePermiso('movie-permission-create')) {
+                alert('No tenés permiso para crear actores.');
+                return;
+            }
             try {
                 const nuevoActor = await crearActor({ actor: valor });
                 setActoresDisponibles(prev => [...prev, nuevoActor]);
@@ -359,7 +369,9 @@ export default function MovieForm({
                                             <option key={disp.idDirector} value={disp.director} />
                                         ))}
                                     </datalist>
-                                    <button type="button" className="btn-agregar-chico" onClick={agregarDirector}>+</button>
+                                    {tienePermiso('movie-permission-create') && (
+                                        <button type="button" className="btn-agregar-chico" onClick={agregarDirector}>+</button>
+                                    )}
                                 </div>
 
                                 {directoresDisponibles.length > 0 && (
@@ -375,14 +387,16 @@ export default function MovieForm({
                                                     >
                                                         + {d.director}
                                                     </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn-chip-delete"
-                                                        title="Eliminar de la BD permanentemente"
-                                                        onClick={() => eliminarDirectorDelSistema(d.idDirector, d.director)}
-                                                    >
-                                                        🗑
-                                                    </button>
+                                                    {tienePermiso('movie-permission-delete') && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn-chip-delete"
+                                                            title="Eliminar de la BD permanentemente"
+                                                            onClick={() => eliminarDirectorDelSistema(d.idDirector, d.director)}
+                                                        >
+                                                            🗑
+                                                        </button>
+                                                    )}
                                                 </span>
                                             ))}
                                         </div>
@@ -425,7 +439,9 @@ export default function MovieForm({
                                             <option key={disp.idActor} value={disp.actor} />
                                         ))}
                                     </datalist>
-                                    <button type="button" className="btn-agregar-chico" onClick={agregarActor}>+</button>
+                                    {tienePermiso('movie-permission-create') && (
+                                        <button type="button" className="btn-agregar-chico" onClick={agregarActor}>+</button>
+                                    )}
                                 </div>
 
                                 {actoresDisponibles.length > 0 && (
@@ -441,14 +457,16 @@ export default function MovieForm({
                                                     >
                                                         + {a.actor}
                                                     </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn-chip-delete"
-                                                        title="Eliminar de la BD permanentemente"
-                                                        onClick={() => eliminarActorDelSistema(a.idActor, a.actor)}
-                                                    >
-                                                        🗑
-                                                    </button>
+                                                    {tienePermiso('movie-permission-delete') && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn-chip-delete"
+                                                            title="Eliminar de la BD permanentemente"
+                                                            onClick={() => eliminarActorDelSistema(a.idActor, a.actor)}
+                                                        >
+                                                            🗑
+                                                        </button>
+                                                    )}
                                                 </span>
                                             ))}
                                         </div>

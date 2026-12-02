@@ -88,6 +88,7 @@ export function AuthProvider({ children }) {
         || '';
 
     const tieneRol = useCallback((rol) => roles.includes(rol), [roles]);
+    const tienePermiso = useCallback((permiso) => roles.includes(permiso), [roles]);
     const iniciarSesion = useCallback(async () => {
         setError(null);
         try {
@@ -113,9 +114,10 @@ export function AuthProvider({ children }) {
         usuario,
         roles,
         tieneRol,
+        tienePermiso,
         iniciarSesion,
         cerrarSesion
-    }), [inicializado, autenticado, error, usuario, roles, tieneRol, iniciarSesion, cerrarSesion]);
+    }), [inicializado, autenticado, error, usuario, roles, tieneRol, tienePermiso, iniciarSesion, cerrarSesion]);
 
     return (
         <AuthContext.Provider value={valor}>

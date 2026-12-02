@@ -1,6 +1,6 @@
-import { apiFetch } from './apiFetch.js';
+import { API_BASE_URL, apiFetch } from './apiFetch.js';
 
-const API_URL = `${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080'}/carrito`;
+const API_URL = `${API_BASE_URL}/carrito`;
 
 async function procesarRespuesta(respuesta) {
     if (!respuesta.ok) {

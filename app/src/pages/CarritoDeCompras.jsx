@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useCarrito } from '../componentes/CarritoContext.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 import {
     obtenerCarrito,
@@ -16,6 +17,7 @@ import '../styles/CarritoDeCompras.css';
 export default function CarritoDeCompras() {
     const navigate = useNavigate();
     const { setCantidadItems } = useCarrito();
+    const { tienePermiso } = useAuth();
 
     const [carrito, setCarrito] = useState(null);
     const [total, setTotal] = useState(0);
@@ -242,7 +244,8 @@ export default function CarritoDeCompras() {
 
                                     </div>
 
-                                    <button
+                                    {tienePermiso('cart-permission-delete') && (
+                                        <button
                                         type="button"
                                         className="btn-eliminar-item"
                                         title="Eliminar este ítem del carrito"
@@ -255,7 +258,8 @@ export default function CarritoDeCompras() {
                                         {eliminando === idItemCarrito
                                             ? 'Eliminando...'
                                             : '🗑 Eliminar'}
-                                    </button>
+                                        </button>
+                                    )}
 
                                 </div>
                             );
@@ -294,15 +298,17 @@ export default function CarritoDeCompras() {
                             </strong>
                         </div>
 
-                        <button
-                            className="btn-realizar-compra"
-                            onClick={manejarRealizarCompra}
-                            disabled={comprando || cantidadTotal === 0}
-                        >
-                            {comprando
-                                ? 'Procesando compra...'
-                                : 'Realizar compra'}
-                        </button>
+                        {tienePermiso('cart-permission-purchase') && (
+                            <button
+                                className="btn-realizar-compra"
+                                onClick={manejarRealizarCompra}
+                                disabled={comprando || cantidadTotal === 0}
+                            >
+                                {comprando
+                                    ? 'Procesando compra...'
+                                    : 'Realizar compra'}
+                            </button>
+                        )}
 
                         <small className="compra-segura">
                             🔒 Compra segura · Precios in ARS

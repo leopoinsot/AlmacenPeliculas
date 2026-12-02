@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { obtenerPeliculas, eliminarPelicula } from '../services/PeliculaServices.js';
 import MovieTable from '../componentes/MovieTable.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 import '../styles/GestionDePeliculas.css';
 
 export default function GestionDePeliculas() {
     const navigate = useNavigate();
+    const { tienePermiso } = useAuth();
 
     const [peliculas, setPeliculas] = useState([]);
     const [cargando, setCargando] = useState(true);
@@ -52,19 +54,23 @@ export default function GestionDePeliculas() {
                     <p>Panel de control para la gestión de catálogo de títulos en venta (ABM).</p>
                 </div>
 
-                <button
-                    className="boton-agregar-pelicula"
-                    onClick={() => navigate('/admin/nueva')}
-                >
-                    <span>+</span>
-                    Agregar Película
-                </button>
+                {tienePermiso('movie-permission-create') && (
+                    <button
+                        className="boton-agregar-pelicula"
+                        onClick={() => navigate('/admin/nueva')}
+                    >
+                        <span>+</span>
+                        Agregar Película
+                    </button>
+                )}
             </section>
 
             <MovieTable
                 peliculas={peliculas}
                 onEditar={manejarEditar}
                 onEliminar={manejarEliminar}
+                puedeEditar={tienePermiso('movie-permission-update')}
+                puedeEliminar={tienePermiso('movie-permission-delete')}
             />
 
             <footer className="gestion-footer">

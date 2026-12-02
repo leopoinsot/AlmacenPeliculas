@@ -1,9 +1,20 @@
 import Keycloak from 'keycloak-js';
 
 export const clientId = import.meta.env.VITE_KEYCLOAK_CLIENT_ID || 'almacen-frontend';
+const keycloakUrl = new URL(import.meta.env.VITE_KEYCLOAK_URL || 'http://localhost:9090');
+
+function isLoopback(hostname) {
+    return hostname === 'localhost'
+        || hostname === '127.0.0.1'
+        || hostname === '[::1]';
+}
+
+if (import.meta.env.PROD && keycloakUrl.protocol !== 'https:' && !isLoopback(keycloakUrl.hostname)) {
+    throw new Error('VITE_KEYCLOAK_URL debe usar HTTPS fuera del entorno local.');
+}
 
 export const keycloak = new Keycloak({
-    url: import.meta.env.VITE_KEYCLOAK_URL || 'http://localhost:9090',
+    url: keycloakUrl.toString().replace(/\/$/, ''),
     realm: import.meta.env.VITE_KEYCLOAK_REALM || 'almacen-peliculas',
     clientId
 });

@@ -23,8 +23,8 @@ export default function DetalleDePelicula() {
     const {
         actualizarCantidadCarrito
     } = useCarrito();
-    const { autenticado, tieneRol, iniciarSesion } = useAuth();
-    const puedeComprar = autenticado && tieneRol('carrito:cliente');
+    const { autenticado, tienePermiso, iniciarSesion } = useAuth();
+    const puedeComprar = autenticado && tienePermiso('cart-permission-add');
 
     useEffect(() => {
         let activo = true;
