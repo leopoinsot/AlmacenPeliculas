@@ -6,7 +6,7 @@ import ModificarPelicula from './pages/ModificarPelicula.jsx';
 import DetalleDePelicula from './pages/DetalleDePelicula.jsx';
 import CarritoDeCompras from './pages/CarritoDeCompras.jsx';
 
-import Navbar from './componentes/Navbar.jsx';
+import Navbar from './componentes/NavBar.jsx';
 import RequirePermission from './auth/RequirePermission.jsx';
 import './styles/App.css';
 
