@@ -27,7 +27,7 @@ public class Descuento {
     @Column(name = "fecha_fin", nullable = false)
     private LocalDateTime fechaFin;
 
-    @Column(name = "porcentaje", precision = 12, scale = 8)
+    @Column(name = "porcentaje", nullable = false, precision = 12, scale = 8)
     private BigDecimal porcentaje;
 
     @Column(nullable = false)

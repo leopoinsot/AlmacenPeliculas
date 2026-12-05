@@ -1,3 +1,2 @@
-UPDATE descuentos
-SET porcentaje = 0, publicado = false
-WHERE porcentaje IS NULL;
+ALTER TABLE descuentos
+DROP COLUMN IF EXISTS monto_a_descontar;
