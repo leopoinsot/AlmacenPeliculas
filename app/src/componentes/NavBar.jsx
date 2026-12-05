@@ -44,6 +44,14 @@ export default function Navbar() {
                     <NavLink to="/admin">Administración</NavLink>
                 )}
 
+                {autenticado && tienePermiso('movie-permission-read') && (
+                    <NavLink to="/admin/descuentos">Descuentos</NavLink>
+                )}
+
+                {autenticado && tieneRol('carrito:cliente') && (
+                    <NavLink to="/mis-compras">Mis Compras</NavLink>
+                )}
+
                 {autenticado && tienePermiso('cart-permission-read') && (
                     <NavLink to="/carrito" className="navbar-carrito-link">
                         🛒 Carrito{' '}

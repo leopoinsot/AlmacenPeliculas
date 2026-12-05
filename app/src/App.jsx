@@ -5,6 +5,8 @@ import GestionDePeliculas from './pages/GestionDePeliculas.jsx';
 import ModificarPelicula from './pages/ModificarPelicula.jsx';
 import DetalleDePelicula from './pages/DetalleDePelicula.jsx';
 import CarritoDeCompras from './pages/CarritoDeCompras.jsx';
+import GestionDeDescuentos from './pages/GestionDeDescuentos.jsx';
+import MisCompras from './pages/MisCompras.jsx';
 
 import Navbar from './componentes/NavBar.jsx';
 import RequirePermission from './auth/RequirePermission.jsx';
@@ -30,8 +32,18 @@ function App() {
                             <ModificarPelicula />
                         </RequirePermission>
                     } />
+                    <Route path="/admin/descuentos" element={
+                        <RequirePermission permission="movie-permission-read">
+                            <GestionDeDescuentos />
+                        </RequirePermission>
+                    } />
                     <Route path="/carrito" element={
                         <RequirePermission permission="cart-permission-read"><CarritoDeCompras /></RequirePermission>
+                    } />
+                    <Route path="/mis-compras" element={
+                        <RequirePermission roles={['carrito:cliente']}>
+                            <MisCompras />
+                        </RequirePermission>
                     } />
 
                     {/* Ruta ajustada a plural para coincidir con MovieCard */}

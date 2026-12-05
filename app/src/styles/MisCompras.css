@@ -1,0 +1,140 @@
+.mis-compras-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 48px;
+    color: #f3f4f6;
+}
+
+.mis-compras-header {
+    margin-bottom: 24px;
+}
+
+.mis-compras-header h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+.mis-compras-header p,
+.compra-card-header p,
+.mis-compras-vacio p {
+    margin: 0;
+    color: #9ca3af;
+}
+
+.mis-compras-lista {
+    display: grid;
+    gap: 18px;
+}
+
+.compra-card,
+.mis-compras-vacio {
+    padding: 22px;
+    background: #131924;
+    border: 1px solid #252c38;
+    border-radius: 12px;
+}
+
+.compra-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #252c38;
+}
+
+.compra-card-header h2,
+.mis-compras-vacio h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.compra-estado {
+    padding: 6px 9px;
+    color: #6ee7b7;
+    background: #06392f;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.compra-detalles {
+    padding: 8px 0;
+}
+
+.compra-detalle-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #1f2937;
+    font-size: 14px;
+}
+
+.compra-detalle-fila > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.compra-detalle-fila span {
+    color: #9ca3af;
+}
+
+.compra-totales {
+    display: grid;
+    justify-content: end;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+.compra-totales > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    color: #9ca3af;
+}
+
+.compra-totales strong {
+    color: #f3f4f6;
+}
+
+.compra-total-final {
+    padding-top: 10px;
+    border-top: 1px solid #374151;
+    font-size: 17px;
+}
+
+.mis-compras-vacio a,
+.mis-compras-page > button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 10px 14px;
+    color: #0b0f17;
+    background: #f59e0b;
+    border: 0;
+    border-radius: 7px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.mis-compras-error {
+    color: #fca5a5;
+}
+
+@media (max-width: 600px) {
+    .mis-compras-page {
+        padding: 28px 16px;
+    }
+
+    .compra-card {
+        padding: 16px;
+    }
+
+    .compra-detalle-fila {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

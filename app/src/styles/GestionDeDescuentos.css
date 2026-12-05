@@ -1,0 +1,180 @@
+.descuentos-admin-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 48px;
+    color: #f3f4f6;
+}
+
+.descuentos-admin-header {
+    margin-bottom: 24px;
+}
+
+.descuentos-admin-header h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+.descuentos-admin-header p,
+.descuentos-listado > p {
+    color: #9ca3af;
+}
+
+.descuento-form-card,
+.descuentos-listado {
+    margin-bottom: 24px;
+    padding: 22px;
+    background: #131924;
+    border: 1px solid #252c38;
+    border-radius: 12px;
+}
+
+.descuento-form-card h2,
+.descuentos-listado h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+}
+
+.descuento-form-card form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.descuento-form-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #d1d5db;
+    font-size: 13px;
+}
+
+.descuento-form-card input:not([type="checkbox"]) {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: white;
+    background: #0b0f17;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.descuento-form-card input[type="date"] {
+    color-scheme: dark;
+}
+
+.descuento-form-card select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: white;
+    color-scheme: dark;
+    background: #0b0f17;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.descuento-form-card form > button {
+    justify-self: start;
+    padding: 11px 16px;
+    color: #0b0f17;
+    background: #f59e0b;
+    border: 0;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.descuento-form-card form > button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.descuento-form-card form > .descuento-cancelar {
+    color: #e5e7eb;
+    background: #374151;
+}
+
+.descuento-acciones {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.descuento-acciones button {
+    padding: 7px 9px;
+    color: #e5e7eb;
+    background: #263244;
+    border: 1px solid #3b4b60;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.descuento-acciones button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.descuentos-tabla-wrap {
+    overflow-x: auto;
+}
+
+.descuentos-listado table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.descuentos-listado th,
+.descuentos-listado td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #252c38;
+    vertical-align: middle;
+}
+
+.descuentos-listado th {
+    color: #9ca3af;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.descuento-eliminar {
+    padding: 7px 10px;
+    color: #fca5a5;
+    background: #3f1d1d;
+    border: 1px solid #5b2626;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.descuento-eliminar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.descuentos-alerta {
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border-radius: 8px;
+}
+
+.descuentos-alerta-error {
+    color: #fecaca;
+    background: #3f1d1d;
+}
+
+.descuentos-alerta-ok {
+    color: #a7f3d0;
+    background: #06392f;
+}
+
+@media (max-width: 640px) {
+    .descuentos-admin-page {
+        padding: 28px 16px;
+    }
+
+    .descuento-form-card form {
+        grid-template-columns: 1fr;
+    }
+}

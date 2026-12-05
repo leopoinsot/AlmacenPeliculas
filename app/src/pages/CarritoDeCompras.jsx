@@ -11,6 +11,8 @@ import {
     obtenerCantidadProductos,
     realizarCompra
 } from '../services/CarritoServices.js';
+import { obtenerDescuentosVigentes } from '../services/DescuentosServices.js';
+import { calcularImporteDescuento, calcularPrecioConDescuento } from '../utils/calculosDescuento.js';
 
 import '../styles/CarritoDeCompras.css';
 
@@ -21,6 +23,9 @@ export default function CarritoDeCompras() {
 
     const [carrito, setCarrito] = useState(null);
     const [total, setTotal] = useState(0);
+    const [descuentoEstimado, setDescuentoEstimado] = useState(0);
+    const [descuentosPorPelicula, setDescuentosPorPelicula] = useState(new Map());
+    const [errorDescuento, setErrorDescuento] = useState(null);
     const [cantidadTotal, setCantidadTotal] = useState(0);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
@@ -44,9 +49,55 @@ export default function CarritoDeCompras() {
             ]);
 
             const cantidadActual = Number(cantidad) || 0;
+            const items = datosCarrito?.items || [];
+            const peliculaIds = [...new Set(items
+                .map((item) => item.pelicula?.idPelicula ?? item.pelicula?.id)
+                .filter((id) => id != null)
+                .map(Number))];
+            let descuentosVigentes = [];
+            setErrorDescuento(null);
+            if (peliculaIds.length > 0) {
+                try {
+                    descuentosVigentes = await obtenerDescuentosVigentes(peliculaIds);
+                } catch (err) {
+                    setErrorDescuento(
+                        err.message || 'No se pudo estimar el descuento de tu carrito.'
+                    );
+                }
+            }
+
+            const descuentosPorPelicula = new Map();
+            (Array.isArray(descuentosVigentes) ? descuentosVigentes : []).forEach((descuento) => {
+                const porcentaje = Number(descuento.porcentaje);
+                if (descuento.peliculaId != null && Number.isFinite(porcentaje)
+                        && porcentaje > 0 && porcentaje <= 100) {
+                    descuentosPorPelicula.set(Number(descuento.peliculaId), descuento);
+                }
+            });
+            let descuentoPeliculas = 0;
+            items.forEach((item) => {
+                const pelicula = item.pelicula || {};
+                const id = Number(pelicula.idPelicula ?? pelicula.id);
+                const precio = Math.max(0, Number(item.precioUnitario ?? pelicula.precio) || 0);
+                const cantidadItem = Math.max(1, Number(item.cantidad) || 1);
+                const descuento = descuentosPorPelicula.get(id);
+                if (descuento) {
+                    descuentoPeliculas += calcularImporteDescuento(
+                        precio * cantidadItem,
+                        descuento.porcentaje
+                    );
+                }
+            });
+            const subtotalActual = Math.max(0, Number(sumaTotal) || 0);
+            const descuentoTotal = Math.min(
+                subtotalActual,
+                Math.round(descuentoPeliculas * 100) / 100
+            );
 
             setCarrito(datosCarrito);
-            setTotal(Number(sumaTotal) || 0);
+            setTotal(subtotalActual);
+            setDescuentoEstimado(descuentoTotal);
+            setDescuentosPorPelicula(descuentosPorPelicula);
             setCantidadTotal(cantidadActual);
             setCantidadItems(cantidadActual);
 
@@ -60,7 +111,14 @@ export default function CarritoDeCompras() {
     }, [setCantidadItems]);
 
     useEffect(() => {
-        cargarDatosCarrito();
+        let activo = true;
+        Promise.resolve().then(() => {
+            if (activo) return cargarDatosCarrito();
+            return undefined;
+        });
+        return () => {
+            activo = false;
+        };
     }, [cargarDatosCarrito]);
 
     // Eliminar únicamente un ítem del carrito.
@@ -100,6 +158,8 @@ export default function CarritoDeCompras() {
 
             setCarrito({ items: [] });
             setTotal(0);
+            setDescuentoEstimado(0);
+            setDescuentosPorPelicula(new Map());
             setCantidadTotal(0);
             setCantidadItems(0);
 
@@ -150,6 +210,12 @@ export default function CarritoDeCompras() {
                 </p>
             </div>
 
+            {errorDescuento && (
+                <p className="error" role="alert">
+                    No se pudo calcular el descuento estimado: {errorDescuento}
+                </p>
+            )}
+
             {estaVacio ? (
 
                 <div className="carrito-vacio-card">
@@ -190,13 +256,11 @@ export default function CarritoDeCompras() {
                                 pelicula?.precio ??
                                 0
                             );
-
-                            const precioConDescuento = Number(
-                                item.precioUnitarioConDescuento ??
-                                item.precioUnitario ??
-                                pelicula?.precio ??
-                                0
-                            );
+                            const idPelicula = Number(pelicula?.idPelicula ?? pelicula?.id);
+                            const descuento = descuentosPorPelicula.get(idPelicula);
+                            const precioConDescuento = descuento
+                                ? calcularPrecioConDescuento(precioOriginal, descuento.porcentaje)
+                                : precioOriginal;
 
                             const idItemCarrito = item.idItemCarrito;
 
@@ -225,6 +289,11 @@ export default function CarritoDeCompras() {
                                         <span className="item-cantidad">
                                             Cantidad: {item.cantidad || 1}
                                         </span>
+                                        {descuento && (
+                                            <span className="item-descuento-badge">
+                                                -{Number(descuento.porcentaje).toLocaleString('es-AR')}% OFF
+                                            </span>
+                                        )}
 
                                     </div>
 
@@ -288,13 +357,26 @@ export default function CarritoDeCompras() {
                             </span>
                         </div>
 
+                        {descuentoEstimado > 0 && (
+                            <div className="resumen-fila resumen-descuento">
+                                <span>Descuentos aplicados</span>
+                                <span>− ARS {descuentoEstimado.toLocaleString('es-AR')}</span>
+                            </div>
+                        )}
+                        {descuentoEstimado === 0 && (
+                            <div className="resumen-fila resumen-descuento">
+                                <span>Descuentos aplicados</span>
+                                <span>ARS 0</span>
+                            </div>
+                        )}
+
                         <hr />
 
                         <div className="resumen-total-fila">
                             <strong>Total</strong>
 
                             <strong className="resumen-total-valor">
-                                ARS {total.toLocaleString('es-AR')}
+                                ARS {Math.max(0, total - descuentoEstimado).toLocaleString('es-AR')}
                             </strong>
                         </div>
 

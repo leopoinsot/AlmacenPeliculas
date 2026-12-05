@@ -125,6 +125,20 @@
     color: #9CA3AF;
 }
 
+.detalle-descuento-badge {
+    padding: 5px 9px;
+    color: #111318;
+    background: #fbbf24;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.detalle-precio-original {
+    color: #9ca3af;
+    font-size: 16px;
+}
+
 /* Indicador de stock */
 
 .detalle-stock {
@@ -243,6 +257,136 @@
     line-height: 1.8;
     white-space: pre-line;
     margin: 0;
+}
+
+.detalle-ratings {
+    margin: 0 0 28px;
+    padding: 18px;
+    background: #131924;
+    border: 1px solid #252c38;
+    border-radius: 12px;
+}
+
+.ratings-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.ratings-encabezado h2,
+.rating-form h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.ratings-encabezado p,
+.ratings-estado {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.ratings-encabezado > strong {
+    color: #fbbf24;
+    white-space: nowrap;
+}
+
+.ratings-lista {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.rating-item {
+    padding: 12px;
+    background: #0b0f17;
+    border: 1px solid #252c38;
+    border-radius: 8px;
+}
+
+.rating-item-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rating-item-cabecera span {
+    color: #fbbf24;
+    letter-spacing: 2px;
+}
+
+.rating-item-cabecera time {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.rating-item p {
+    margin: 9px 0 0;
+    color: #d1d5db;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.rating-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #252c38;
+}
+
+.rating-form label {
+    display: grid;
+    gap: 6px;
+    color: #d1d5db;
+    font-size: 13px;
+}
+
+.rating-form select,
+.rating-form textarea {
+    width: 100%;
+    padding: 10px;
+    color: #f3f4f6;
+    background: #0b0f17;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.rating-form select {
+    max-width: 180px;
+}
+
+.rating-form button {
+    justify-self: start;
+    padding: 11px 16px;
+    color: #111318;
+    background: #f59e0b;
+    border: 0;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.rating-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.ratings-error,
+.ratings-exito {
+    margin: 0;
+    font-size: 13px;
+}
+
+.ratings-error {
+    color: #fca5a5;
+}
+
+.ratings-exito {
+    color: #6ee7b7;
 }
 
 /* Botón principal del carrito */

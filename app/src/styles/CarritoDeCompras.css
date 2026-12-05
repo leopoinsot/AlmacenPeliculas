@@ -130,6 +130,17 @@
     margin-top: 0.3rem;
 }
 
+.item-descuento-badge {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 3px 7px;
+    color: #111318;
+    background: #fbbf24;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
 .item-precio {
     font-weight: 600;
     font-size: 1.1rem;
@@ -239,6 +250,10 @@
     color: #9ca3af;
     font-size: 0.95rem;
     margin-bottom: 1rem;
+}
+
+.resumen-fila.resumen-descuento {
+    color: #6ee7b7;
 }
 
 .carrito-resumen hr {

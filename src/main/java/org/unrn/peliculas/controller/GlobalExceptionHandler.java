@@ -6,7 +6,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.unrn.peliculas.model.exception.PeliculaNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,13 +15,6 @@ import java.util.NoSuchElementException;
 public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    // 404 - Película no encontrada (excepción propia del dominio)
-    @ExceptionHandler(PeliculaNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handlePeliculaNotFound(PeliculaNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
 
     // 404 - NoSuchElementException
     @ExceptionHandler(NoSuchElementException.class)

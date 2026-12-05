@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { obtenerPeliculas } from '../services/PeliculaServices.js';
+import { obtenerDescuentosPublicados } from '../services/DescuentosServices.js';
 import MovieCard from '../componentes/MovieCard.jsx';
 import '../styles/CatalogoDePeliculas.css';
 
 export default function CatalogoDePeliculas() {
     const [peliculas, setPeliculas] = useState([]);
+    const [descuentos, setDescuentos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
 
@@ -19,6 +21,20 @@ export default function CatalogoDePeliculas() {
                 setError(err.message);
                 setCargando(false);
             });
+    }, []);
+
+    useEffect(() => {
+        let activo = true;
+        obtenerDescuentosPublicados()
+            .then((datos) => {
+                if (activo) setDescuentos(Array.isArray(datos) ? datos : []);
+            })
+            .catch((err) => {
+                console.error('No se pudieron cargar los descuentos publicados:', err);
+            });
+        return () => {
+            activo = false;
+        };
     }, []);
 
     if (cargando) return <main className="catalogo-container"><p>Cargando catálogo...</p></main>;
@@ -38,6 +54,9 @@ export default function CatalogoDePeliculas() {
                         <MovieCard
                             key={idUnico}
                             pelicula={p}
+                            descuento={descuentos.find(
+                                (descuento) => String(descuento.peliculaId) === String(p.id ?? p.idPelicula)
+                            )}
                         />
                     );
                 })}

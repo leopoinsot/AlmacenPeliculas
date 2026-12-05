@@ -3,6 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 
 import { obtenerPeliculaPorId } from '../services/PeliculaServices.js';
 import { agregarAlCarrito } from '../services/CarritoServices.js';
+import { crearRating, obtenerRatingsDePelicula } from '../services/RatingsServices.js';
+import { obtenerDescuentosPublicados } from '../services/DescuentosServices.js';
+import { calcularPrecioConDescuento } from '../utils/calculosDescuento.js';
 
 import { useCarrito } from '../componentes/CarritoContext.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -16,25 +19,38 @@ export default function DetalleDePelicula() {
     const navigate = useNavigate();
 
     const [pelicula, setPelicula] = useState(null);
+    const [descuento, setDescuento] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
     const [agregando, setAgregando] = useState(false);
+    const [ratings, setRatings] = useState([]);
+    const [cargandoRatings, setCargandoRatings] = useState(true);
+    const [errorRatings, setErrorRatings] = useState(null);
+    const [estrellas, setEstrellas] = useState('5');
+    const [comentario, setComentario] = useState('');
+    const [enviandoRating, setEnviandoRating] = useState(false);
+    const [mensajeRating, setMensajeRating] = useState(null);
+    const [errorEnvioRating, setErrorEnvioRating] = useState(null);
 
     const {
         actualizarCantidadCarrito
     } = useCarrito();
-    const { autenticado, tienePermiso, iniciarSesion } = useAuth();
+    const { autenticado, tieneRol, tienePermiso, iniciarSesion } = useAuth();
     const puedeComprar = autenticado && tienePermiso('cart-permission-add');
+    const puedeCalificar = autenticado && tieneRol('carrito:cliente');
 
     useEffect(() => {
         let activo = true;
 
-        setCargando(true);
-        setError(null);
-
-        obtenerPeliculaPorId(id)
+        Promise.resolve()
+            .then(() => {
+                if (!activo) return null;
+                setCargando(true);
+                setError(null);
+                return obtenerPeliculaPorId(id);
+            })
             .then((datos) => {
-                if (activo) {
+                if (activo && datos) {
                     setPelicula(datos);
                 }
             })
@@ -54,8 +70,99 @@ export default function DetalleDePelicula() {
         };
     }, [id]);
 
+    useEffect(() => {
+        let activo = true;
+        obtenerDescuentosPublicados()
+            .then((descuentos) => {
+                if (!activo) return;
+                const vigente = Array.isArray(descuentos)
+                    ? descuentos.find((item) => String(item.peliculaId) === String(id))
+                    : null;
+                setDescuento(vigente || null);
+            })
+            .catch((err) => {
+                console.error('No se pudo cargar el descuento publicado de la película:', err);
+            });
+        return () => {
+            activo = false;
+        };
+    }, [id]);
+
+    useEffect(() => {
+        let activo = true;
+        if (!autenticado) {
+            Promise.resolve().then(() => {
+                if (activo) {
+                    setRatings([]);
+                    setErrorRatings('Iniciá sesión para consultar las calificaciones de esta película.');
+                    setCargandoRatings(false);
+                }
+            });
+            return () => {
+                activo = false;
+            };
+        }
+
+        Promise.resolve()
+            .then(() => {
+                if (!activo) return [];
+                setCargandoRatings(true);
+                setErrorRatings(null);
+                return obtenerRatingsDePelicula(id);
+            })
+            .then((datos) => {
+                if (activo) setRatings(Array.isArray(datos) ? datos : []);
+            })
+            .catch((err) => {
+                if (activo) setErrorRatings(err.message || 'No se pudieron cargar las calificaciones.');
+            })
+            .finally(() => {
+                if (activo) setCargandoRatings(false);
+            });
+        return () => {
+            activo = false;
+        };
+    }, [id, autenticado]);
+
+    const recargarRatings = async () => {
+        const datos = await obtenerRatingsDePelicula(id);
+        setRatings(Array.isArray(datos) ? datos : []);
+        setErrorRatings(null);
+    };
+
+    const manejarEnvioRating = async (event) => {
+        event.preventDefault();
+        setMensajeRating(null);
+        setErrorEnvioRating(null);
+        try {
+            setEnviandoRating(true);
+            await crearRating(id, {
+                estrellas: Number(estrellas),
+                comentario: comentario.trim()
+            });
+            setComentario('');
+            setMensajeRating('Tu calificación se envió correctamente.');
+            await recargarRatings();
+        } catch (err) {
+            if (err.status === 409) {
+                setErrorEnvioRating('Ya calificaste esta película. Cada cliente puede enviar una sola calificación.');
+            } else {
+                setErrorEnvioRating(err.message || 'No se pudo enviar tu calificación.');
+            }
+        } finally {
+            setEnviandoRating(false);
+        }
+    };
+
     const stockDisponible = Number(pelicula?.stock ?? 0);
     const hayStock = stockDisponible > 0;
+    const precioOriginal = Number(pelicula?.precio || 0);
+    const precioFinal = descuento
+        ? calcularPrecioConDescuento(precioOriginal, descuento.porcentaje)
+        : precioOriginal;
+    const promedioEstrellas = ratings.length
+        ? ratings.reduce((total, rating) => total + Number(rating.estrellas || 0), 0) / ratings.length
+        : 0;
 
     const manejarAgregarAlCarrito = async () => {
         if (!pelicula || !hayStock || agregando || !puedeComprar) return;
@@ -157,14 +264,21 @@ export default function DetalleDePelicula() {
                     </h1>
 
                     <div className="detalle-precio-row">
-
+                        {descuento && (
+                            <>
+                                <span className="detalle-descuento-badge">
+                                    -{Number(descuento.porcentaje).toLocaleString('es-AR')}% OFF
+                                </span>
+                                <del className="detalle-precio-original">
+                                    ARS {precioOriginal.toLocaleString('es-AR')}
+                                </del>
+                            </>
+                        )}
                         <span className="detalle-precio-valor">
-                            ARS{' '}
-                            {pelicula.precio?.toLocaleString('es-AR') ?? '0'}
+                            ARS {precioFinal.toLocaleString('es-AR')}
                         </span>
-
                         <span className="detalle-precio-etiqueta">
-                            Precio final
+                            {descuento ? 'Precio final con descuento' : 'Precio final'}
                         </span>
 
                     </div>
@@ -320,6 +434,84 @@ export default function DetalleDePelicula() {
                         </p>
 
                     </div>
+
+                    <section className="detalle-ratings" aria-labelledby="ratings-titulo">
+                        <div className="ratings-encabezado">
+                            <div>
+                                <h2 id="ratings-titulo">Calificaciones y comentarios</h2>
+                                {!cargandoRatings && !errorRatings && (
+                                    <p>
+                                        {ratings.length
+                                            ? `Promedio ${promedioEstrellas.toFixed(1)} de 5 · ${ratings.length} ${
+                                                ratings.length === 1 ? 'voto' : 'votos'
+                                            }`
+                                            : 'Esta película todavía no tiene calificaciones.'}
+                                    </p>
+                                )}
+                            </div>
+                            {ratings.length > 0 && (
+                                <strong aria-label={`Promedio de ${promedioEstrellas.toFixed(1)} sobre 5`}>
+                                    ★ {promedioEstrellas.toFixed(1)}/5
+                                </strong>
+                            )}
+                        </div>
+
+                        {cargandoRatings && <p className="ratings-estado">Cargando calificaciones...</p>}
+                        {errorRatings && <p className="ratings-error" role="alert">{errorRatings}</p>}
+                        {!cargandoRatings && !errorRatings && ratings.length > 0 && (
+                            <div className="ratings-lista">
+                                {ratings.map((rating) => (
+                                    <article className="rating-item" key={rating.ratingId}>
+                                        <div className="rating-item-cabecera">
+                                            <strong>Cliente</strong>
+                                            <span>{'★'.repeat(Number(rating.estrellas || 0))}</span>
+                                            <time dateTime={rating.createdAt}>
+                                                {rating.createdAt
+                                                    ? new Date(rating.createdAt).toLocaleDateString('es-AR')
+                                                    : ''}
+                                            </time>
+                                        </div>
+                                        <p>{rating.comentario}</p>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+
+                        {puedeCalificar && (
+                            <form className="rating-form" onSubmit={manejarEnvioRating}>
+                                <h3>Dejá tu calificación</h3>
+                                <label>
+                                    Estrellas
+                                    <select
+                                        value={estrellas}
+                                        onChange={(event) => setEstrellas(event.target.value)}
+                                        required
+                                    >
+                                        {[5, 4, 3, 2, 1].map((valor) => (
+                                            <option key={valor} value={valor}>{valor} de 5</option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label>
+                                    Comentario
+                                    <textarea
+                                        value={comentario}
+                                        onChange={(event) => setComentario(event.target.value)}
+                                        required
+                                        minLength="1"
+                                        maxLength="2000"
+                                        rows="4"
+                                        placeholder="Contanos qué te pareció esta película"
+                                    />
+                                </label>
+                                {mensajeRating && <p className="ratings-exito" role="status">{mensajeRating}</p>}
+                                {errorEnvioRating && <p className="ratings-error" role="alert">{errorEnvioRating}</p>}
+                                <button type="submit" disabled={enviandoRating || !comentario.trim()}>
+                                    {enviandoRating ? 'Enviando...' : 'Enviar calificación'}
+                                </button>
+                            </form>
+                        )}
+                    </section>
 
                 </div>
 

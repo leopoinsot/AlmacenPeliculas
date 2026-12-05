@@ -1,0 +1,69 @@
+.promociones-vigentes {
+    margin: 0 0 24px;
+    padding: 18px 20px;
+    color: #f3f4f6;
+    background: linear-gradient(120deg, #211b12, #151a24);
+    border: 1px solid #6b4c1d;
+    border-radius: 12px;
+}
+
+.promociones-encabezado {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.promociones-encabezado > span {
+    color: #f59e0b;
+    font-size: 24px;
+}
+
+.promociones-encabezado h2 {
+    margin: 0;
+    color: #fbbf24;
+    font-size: 17px;
+}
+
+.promociones-encabezado p,
+.promociones-estado {
+    margin: 4px 0 0;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.promociones-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.promocion-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    background: rgb(11 15 23 / 55%);
+    border: 1px solid #303846;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.promocion-item strong {
+    color: #fbbf24;
+}
+
+.promocion-item span,
+.promocion-item small {
+    color: #d1d5db;
+}
+
+.promocion-item small {
+    color: #9ca3af;
+}
+
+.promociones-error {
+    margin: 8px 0 0;
+    color: #fca5a5;
+    font-size: 13px;
+}

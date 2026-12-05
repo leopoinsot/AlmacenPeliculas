@@ -11,11 +11,65 @@
       "almacen-frontend": [
         {
           "name": "catalogo:admin",
-          "description": "Permite administrar el catálogo de películas"
+          "description": "Rol funcional para administrar el catálogo de películas",
+          "composite": true,
+          "composites": {
+            "client": {
+              "almacen-frontend": [
+                "movie-permission-read",
+                "movie-permission-create",
+                "movie-permission-update",
+                "movie-permission-delete"
+              ]
+            }
+          }
         },
         {
           "name": "carrito:cliente",
-          "description": "Permite gestionar el carrito y confirmar compras"
+          "description": "Rol funcional para gestionar el carrito y confirmar compras",
+          "composite": true,
+          "composites": {
+            "client": {
+              "almacen-frontend": [
+                "cart-permission-read",
+                "cart-permission-add",
+                "cart-permission-delete",
+                "cart-permission-purchase"
+              ]
+            }
+          }
+        },
+        {
+          "name": "movie-permission-read",
+          "description": "Permite consultar datos auxiliares del catálogo"
+        },
+        {
+          "name": "movie-permission-create",
+          "description": "Permite crear películas, actores y directores"
+        },
+        {
+          "name": "movie-permission-update",
+          "description": "Permite modificar películas"
+        },
+        {
+          "name": "movie-permission-delete",
+          "description": "Permite eliminar películas, actores y directores"
+        },
+        {
+          "name": "cart-permission-read",
+          "description": "Permite consultar el carrito propio"
+        },
+        {
+          "name": "cart-permission-add",
+          "description": "Permite agregar productos al carrito propio"
+        },
+        {
+          "name": "cart-permission-delete",
+          "description": "Permite quitar productos del carrito propio"
+        },
+        {
+          "name": "cart-permission-purchase",
+          "description": "Permite confirmar la compra del carrito propio"
         }
       ]
     }

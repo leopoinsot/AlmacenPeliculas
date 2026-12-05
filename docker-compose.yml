@@ -1,11 +1,372 @@
 services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [almacen]
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:${MONGODB_PORT:-27017}:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval 'try { if (rs.status().myState === 1) quit(0); } catch (e) {}
+          try { rs.initiate({_id: "rs0", members: [{_id: 0, host: "mongodb:27017"}]}); } catch (e) {}
+          quit(1);'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    networks: [almacen]
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8025/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [almacen]
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.3
-    command: start-dev --import-realm
+    command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD before starting local Keycloak}
+      KC_HEALTH_ENABLED: "true"
     ports:
-      - "${KEYCLOAK_PORT:-9090}:8080"
+      - "127.0.0.1:${KEYCLOAK_PORT:-9090}:8080"
     volumes:
       - ./infra/keycloak/realm-export.json:/opt/keycloak/data/import/almacen-peliculas-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'echo > /dev/tcp/127.0.0.1/9000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [almacen]
+    restart: unless-stopped
+
+  catalogo-service:
+    build:
+      context: .
+      dockerfile: services/catalogo-service/Dockerfile
+    environment:
+      CATALOGO_SERVICE_PORT: 8081
+      CATALOGO_DB_URL: jdbc:h2:file:/data/catalogodb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+    volumes:
+      - catalogo-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  carrito-service:
+    build:
+      context: .
+      dockerfile: services/carrito-service/Dockerfile
+    environment:
+      CARRITO_SERVICE_PORT: 8082
+      CARRITO_DB_URL: jdbc:h2:file:/data/carritodb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+      CATALOGO_SERVICE_URL: http://catalogo-service:8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+    volumes:
+      - carrito-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalogo-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8082/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  compras-service:
+    build:
+      context: .
+      dockerfile: services/compras-service/Dockerfile
+    environment:
+      COMPRAS_SERVICE_PORT: 8083
+      COMPRAS_MONGODB_URI: mongodb://mongodb:27017/almacen_compras?replicaSet=rs0
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+      CATALOGO_SERVICE_URL: http://catalogo-service:8081
+      CARRITO_SERVICE_URL: http://carrito-service:8082
+      DESCUENTOS_SERVICE_URL: http://descuentos-service:8085
+      EVENT_CURRENCY: ARS
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalogo-service:
+        condition: service_healthy
+      carrito-service:
+        condition: service_healthy
+      descuentos-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8083/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  usuarios-service:
+    build:
+      context: .
+      dockerfile: services/usuarios-service/Dockerfile
+    environment:
+      USUARIOS_SERVICE_PORT: 8084
+      USUARIOS_DB_URL: jdbc:h2:file:/data/usuariosdb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+    volumes:
+      - usuarios-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8084/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  descuentos-service:
+    build:
+      context: .
+      dockerfile: services/descuentos-service/Dockerfile
+    environment:
+      DESCUENTOS_SERVICE_PORT: 8085
+      DESCUENTOS_DB_URL: jdbc:h2:file:/data/descuentosdb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+    volumes:
+      - descuentos-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8085/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  ratings-service:
+    build:
+      context: .
+      dockerfile: services/ratings-service/Dockerfile
+    environment:
+      RATINGS_SERVICE_PORT: 8086
+      RATINGS_DB_URL: jdbc:h2:file:/data/ratingsdb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+    volumes:
+      - ratings-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8086/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  notificaciones-service:
+    build:
+      context: .
+      dockerfile: services/notificaciones-service/Dockerfile
+    environment:
+      NOTIFICACIONES_SERVICE_PORT: 8087
+      NOTIFICACIONES_DB_URL: jdbc:h2:file:/data/notificacionesdb;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-almacen}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS before starting RabbitMQ}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: no-reply@almacen.local
+    volumes:
+      - notificaciones-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8087/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    networks: [almacen]
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/almacen-peliculas
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/almacen-peliculas/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: almacen-frontend
+      FRONTEND_ORIGIN: http://localhost:5173
+      CATALOGO_SERVICE_URL: http://catalogo-service:8081
+      CARRITO_SERVICE_URL: http://carrito-service:8082
+      COMPRAS_SERVICE_URL: http://compras-service:8083
+      USUARIOS_SERVICE_URL: http://usuarios-service:8084
+      DESCUENTOS_SERVICE_URL: http://descuentos-service:8085
+      RATINGS_SERVICE_URL: http://ratings-service:8086
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      catalogo-service:
+        condition: service_healthy
+      carrito-service:
+        condition: service_healthy
+      compras-service:
+        condition: service_healthy
+      usuarios-service:
+        condition: service_healthy
+      descuentos-service:
+        condition: service_healthy
+      ratings-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    networks: [almacen]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080
+        VITE_KEYCLOAK_URL: http://localhost:9090
+        VITE_KEYCLOAK_REALM: almacen-peliculas
+        VITE_KEYCLOAK_CLIENT_ID: almacen-frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks: [almacen]
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:
+  mongodb-data:
+  catalogo-data:
+  carrito-data:
+  usuarios-data:
+  descuentos-data:
+  ratings-data:
+  notificaciones-data:
+
+networks:
+  almacen:
+    name: almacen-peliculas

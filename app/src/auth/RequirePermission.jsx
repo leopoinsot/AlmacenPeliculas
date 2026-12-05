@@ -1,8 +1,9 @@
 import { useAuth } from './AuthContext.jsx';
 
-export default function RequirePermission({ permission, permissions, children }) {
-    const { inicializado, autenticado, error, tienePermiso, iniciarSesion } = useAuth();
-    const requiredPermissions = permissions || [permission];
+export default function RequirePermission({ permission, permissions, roles, children }) {
+    const { inicializado, autenticado, error, tienePermiso, tieneRol, iniciarSesion } = useAuth();
+    const requiredPermissions = permissions || (permission ? [permission] : []);
+    const requiredRoles = roles || [];
 
     if (!inicializado) {
         return <main><p>Conectando con el servicio de autenticación...</p></main>;
@@ -21,7 +22,7 @@ export default function RequirePermission({ permission, permissions, children })
         );
     }
 
-    if (!requiredPermissions.every(tienePermiso)) {
+    if (!requiredPermissions.every(tienePermiso) || !requiredRoles.every(tieneRol)) {
         return <main><p>No tenés permisos para acceder a esta sección.</p></main>;
     }
 

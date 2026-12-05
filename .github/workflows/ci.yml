@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  maven:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - .
+          - services/carrito-service
+          - services/catalogo-service
+          - services/compras-service
+          - services/descuentos-service
+          - services/notificaciones-service
+          - services/ratings-service
+          - services/usuarios-service
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+          cache: maven
+      - name: Test and verify coverage
+        run: .\mvnw.cmd -f .\pom.xml test jacoco:check
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build

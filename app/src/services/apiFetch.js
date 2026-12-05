@@ -1,7 +1,7 @@
 import { getAccessToken } from '../auth/keycloak.js';
 
 const configuredApiUrl = new URL(
-    import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080'
+    import.meta.env.VITE_API_URL || 'http://localhost:8080'
 );
 const apiBasePath = configuredApiUrl.pathname.replace(/\/+$/, '');
 const apiBaseOrigin = configuredApiUrl.origin;
@@ -60,6 +60,10 @@ export async function apiFetch(url, options = {}, requiereAutenticacion = false)
             throw new Error('Necesitás iniciar sesión para realizar esta operación.');
         }
         headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    if (!requiereAutenticacion) {
+        headers.delete('Authorization');
     }
 
     const respuesta = await fetch(apiUrl, { ...options, headers });

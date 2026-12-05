@@ -5,11 +5,39 @@
 # Container Scanning customization: https://docs.gitlab.com/user/application_security/container_scanning/#customizing-analyzer-behavior
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ci/variables/#cicd-variable-precedence
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - when: never
+
 stages:
-- test
-- secret-detection
+  - test
+  - secret-detection
 variables:
   SECRET_DETECTION_ENABLED: 'true'
+
+maven-tests:
+  stage: test
+  image: maven:3.9-eclipse-temurin-26
+  script:
+    - mvn -f pom.xml test jacoco:check
+    - mvn -f services/carrito-service/pom.xml test jacoco:check
+    - mvn -f services/catalogo-service/pom.xml test jacoco:check
+    - mvn -f services/compras-service/pom.xml test jacoco:check
+    - mvn -f services/descuentos-service/pom.xml test jacoco:check
+    - mvn -f services/notificaciones-service/pom.xml test jacoco:check
+    - mvn -f services/ratings-service/pom.xml test jacoco:check
+    - mvn -f services/usuarios-service/pom.xml test jacoco:check
+
+frontend-build:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd app
+    - npm ci
+    - npm run build
+
 secret_detection:
   stage: secret-detection
 include:
