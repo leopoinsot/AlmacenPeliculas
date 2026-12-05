@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+.env
+**/.env
+**/target
+app/node_modules
+app/dist
+**/*.log
+**/*.mv.db
+**/*.trace.db
